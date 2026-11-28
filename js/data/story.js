@@ -467,7 +467,8 @@ export const CUTSCENES = {
         "speaker": "ROYAL VANGUARD DISPATCH",
         "caption": "Place your King beside your strongest Rooks and Queens to supercharge their strikes and royal treasury — break Vaelor the Oathbreaker and save the Ivory Ranks!"
       }
-    ]
+    ],
+    "video": "level_06"
   },
   "chapter2": {
     "id": "chapter2",
