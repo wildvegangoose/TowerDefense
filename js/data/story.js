@@ -1415,7 +1415,8 @@ export const CUTSCENES = {
         "speaker": "ROYAL VANGUARD DISPATCH",
         "caption": "Marshal every promoted piece and Relic across all twelve siege waves! Break Malakor's Warlord armada, shatter the Crown of Ash, and seal the Rift forever!"
       }
-    ]
+    ],
+    "video": "level_18"
   },
   "epilogue": {
     "id": "epilogue",
