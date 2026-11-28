@@ -1336,7 +1336,8 @@ export const CUTSCENES = {
         "speaker": "ROYAL VANGUARD DISPATCH",
         "caption": "Only complete synergy between Frost Obelisks, Bishops, Rooks, Knights, Queens, and the King can halt the Dread March — break Malakor's guard and claim the summit!"
       }
-    ]
+    ],
+    "video": "level_17"
   },
   "level_18": {
     "id": "level_18",
