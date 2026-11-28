@@ -151,7 +151,8 @@ export const CUTSCENES = {
         "speaker": "ROYAL VANGUARD DISPATCH",
         "caption": "Vault over the stone wall and fork both hairpins at once! Command the central ridges and shatter the Shadow Charger raid before they turn the flank."
       }
-    ]
+    ],
+    "video": "level_02"
   },
   "level_03": {
     "id": "level_03",

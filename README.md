@@ -149,14 +149,13 @@ Each chapter transforms the **2.5D battle board slab, tile materials, road trenc
 ## Cinematic Cutscenes & Audio
 
 ### Cinematic Cutscenes (`js/cutscene.js`, `assets/videos/`, `assets/scenes/`)
-Four widescreen (`16:9`) cinematics with captions, progress bar, and Next/Skip controls:
+Every campaign level (1–18) plus the Epilogue has its own ~30-second widescreen (`16:9`) cinematic with captions, a progress bar, and Prev/Pause/Next/Skip controls. All 19 are video cinematics: the Prologue is a hand-made Veo video, and the other 18 were generated from [`scripts/veo_shots.json`](scripts/veo_shots.json) (4 shots × 8s with 0.6s crossfades) using OpenRouter's cheapest suitable video model (see [Generating Cutscene Videos](docs/VEO_CUTSCENE_SCRIPTS.md#generating-with-openrouter-shipped-level-cinematics)).
 - **Video cinematics** (`assets/videos/<id>.mp4`) play with their own score & foley while the soundtrack rests. Captions follow each shot's `videoStart` cue in `js/data/story.js`, and **Next Scene** jumps to the next shot. If sound autoplay is blocked, the video starts muted with a **Tap for sound** prompt; if the video can't load (or in the standalone build), the painted slides play instead.
 - **Motion-comic slideshows** use custom-painted illustrations with smooth Ken Burns camera motion and live `<canvas>` particle effects (`gold`, `snow`, `ember`, `dawn`), scored with the soundtrack.
 
-1. **Prologue — *The Shattered Gambit*** — Veo video cinematic (auto-plays on a brand-new campaign or after Clear Save)
-2. **Chapter II — *Beyond the Sixty-Four*** (auto-plays upon first entering Level 7)
-3. **Chapter III — *Crown of Ash*** (auto-plays upon first entering Level 13)
-4. **Epilogue — *Checkmate & Dawn*** (auto-plays upon conquering Level 18)
+- **Prologue — *The Shattered Gambit*** auto-plays on a brand-new campaign or after Clear Save.
+- **Each level's story** (`level_02`…`level_18`, with `chapter2` and `chapter3` opening Levels 7 and 13) plays on **Enter the Board** while **Story Cutscenes** is on in Settings.
+- **Epilogue — *Checkmate & Dawn*** plays upon conquering Level 18.
 
 All unlocked cinematics can be replayed anytime via the **🎬 Story** button on the Campaign Map toolbar or inside **Codex & Lore → Chronicles**.
 
@@ -216,7 +215,7 @@ TowerDefense/
 │   ├── sprites/                  # Static transparent PNG miniatures (UI icons, HUD cards, Codex, Citadel Gate)
 │   ├── sheets/                   # 12 custom 4×2 (8-frame) directional animation sprite sheets (enemies + defenders)
 │   ├── scenes/                   # 6 widescreen (16:9) painted cutscene illustrations (JPEG)
-│   ├── videos/                   # Cinematic cutscene videos (H.264/AAC MP4, faststart) — prologue.mp4
+│   ├── videos/                   # 19 cutscene videos (H.264/AAC MP4, faststart, ~30s): prologue.mp4, level_02…level_18, chapter2/3, epilogue
 │   ├── audio/                    # Soundtrack (before_the_gates_break.mp3)
 │   └── icons/                    # App/PWA icons (icon-192.png, icon-512.png)
 │
@@ -227,10 +226,11 @@ TowerDefense/
 │   ├── process_sheets.py         # 4×2 sprite sheet slicer, chroma-keyer, foot-anchor normalizer & PNG packer
 │   ├── generate_android_assets.py# Generates Android mipmap launcher icons & splash screens
 │   ├── generate_veo_cutscenes.py # Google Veo (google-genai) image-to-video cutscene generator & ffmpeg stitcher
-│   └── veo_shots.json            # Shot-by-shot Veo prompts, keyframes, negative prompts & captions for all 4 cutscenes
+│   ├── generate_openrouter_cutscenes.py # OpenRouter video API generator (cheapest model by default): render, stitch, bitrate-cap, loudness-normalize
+│   └── veo_shots.json            # Shot-by-shot prompts, keyframes, negative prompts & captions for all 19 cutscenes
 │
 ├── docs/
-│   └── VEO_CUTSCENE_SCRIPTS.md   # Copy-paste Veo 3.1 director screenplay & prompt book for all 4 story cutscenes
+│   └── VEO_CUTSCENE_SCRIPTS.md   # Cutscene video generation guide (OpenRouter & Veo) + original Veo prompt book
 │
 ├── dist/
 │   └── towerdechess-standalone.html  # Zero-dependency single-file HTML build
