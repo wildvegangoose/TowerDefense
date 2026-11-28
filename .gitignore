@@ -20,3 +20,9 @@ keystore.properties
 # OS / temp
 .DS_Store
 Thumbs.db
+
+# Raw per-shot renders & job receipts from the cutscene generators (only stitched cutscenes ship)
+assets/videos/shots/
+
+# Python bytecode
+__pycache__/

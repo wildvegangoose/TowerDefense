@@ -1,8 +1,30 @@
 # TowerDeChess — Google Veo Cutscene Scripts & Prompt Book
 
-This document contains the complete **shot-by-shot Veo video generation scripts** for all 4 story cutscenes of **TowerDeChess ("The Shattered Gambit")**.
+This document is the video generation guide for **TowerDeChess ("The Shattered Gambit")** story cutscenes.
 
-You can use these in two ways:
+> **Source of truth:** [`scripts/veo_shots.json`](../scripts/veo_shots.json) holds the prompts, keyframes and captions for all **19 cutscenes** (Prologue, Levels 2–18 including the Chapter II/III openers, and the Epilogue — 4 × 8s shots each, 3 for the Prologue). The shot-by-shot prose further below covers the original 4 story cutscenes.
+
+## Generating with OpenRouter (shipped level cinematics)
+
+The 18 shipped level & Epilogue videos were generated with [`scripts/generate_openrouter_cutscenes.py`](../scripts/generate_openrouter_cutscenes.py) through OpenRouter's Video Generation API, using the cheapest model that renders 8–10s 16:9 clips with sound from a start frame: **`x-ai/grok-imagine-video-1.5-lite`** at 720p (~$0.25 per 8s shot, about **$18 for all 72 shots** at the time of writing).
+
+- Each shot is image-to-video from its painted keyframe, passed as a public `raw.githubusercontent.com` URL to `main` (push new keyframes before generating), with the global style suffix appended.
+- Shots are crossfade-stitched with the Veo stitcher (0.6s), re-encoded at CRF 23 capped at **1.8 Mbps** (~7 MB per 30s cutscene — the model's grainy output is ~21 MB otherwise), and loudness-normalized to **−16 LUFS** to match the Prologue.
+- Raw shots and job receipts go to `assets/videos/shots/` (git-ignored). Interrupted runs resume polling submitted jobs instead of paying twice. Cutscenes whose final MP4 exists are skipped unless named with `--cutscene` or `--force`.
+- **Budget holds:** OpenRouter reserves an estimated cost (~$2 for this model) per running job against your key's spending limit, and those holds can linger for a few minutes after jobs finish. On a capped key, keep `--concurrency` low (default 3); the script waits out budget refusals while its own jobs are running, and refused submissions are free.
+- After adding a video, set `"video": "<id>"` on that cutscene in `js/data/story.js`; captions follow each slide's `videoStart` (0, 7.4, 14.8, 22.2s for 4 × 8s shots).
+
+```bash
+export OPENROUTER_API_KEY="sk-or-..."
+python3 scripts/generate_openrouter_cutscenes.py --dry-run                 # plan + cost estimate
+python3 scripts/generate_openrouter_cutscenes.py --max-cost 20             # render + stitch all missing cutscenes
+python3 scripts/generate_openrouter_cutscenes.py --shot level05_02_rift --force   # redo one shot, re-stitch level_05
+python3 scripts/generate_openrouter_cutscenes.py --model google/veo-3.1-lite --cutscene epilogue --force
+```
+
+## Generating with Google Veo
+
+You can use the shot scripts in two ways:
 1. **Automated CLI Generation** via [`scripts/generate_veo_cutscenes.py`](../scripts/generate_veo_cutscenes.py) + [`scripts/veo_shots.json`](../scripts/veo_shots.json) using the official `google-genai` Python SDK (Vertex AI or Gemini API) and `ffmpeg` crossfade stitching.
 2. **Copy-Paste into Google Flow / Veo UI / Vertex AI Media Studio** by uploading each shot's painted `16:9` keyframe from `assets/scenes/` as the **Start Frame** and pasting the shot prompt below.
 
