@@ -546,7 +546,8 @@ export const CUTSCENES = {
         "speaker": "ROYAL VANGUARD DISPATCH",
         "caption": "Plant the Frost Obelisk at icy chokepoints to chill Malyss's relentless columns to a crawl while your Royal Chess pieces shatter them in frozen crossfire!"
       }
-    ]
+    ],
+    "video": "chapter2"
   },
   "level_08": {
     "id": "level_08",
