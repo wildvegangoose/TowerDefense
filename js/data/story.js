@@ -1099,7 +1099,8 @@ export const CUTSCENES = {
         "speaker": "ROYAL VANGUARD DISPATCH",
         "caption": "Fortify the central pocket with your King, Queens, Rooks, and Frost Obelisks! Every coiled lane passes beneath your crossfire — break the labyrinth's guard!"
       }
-    ]
+    ],
+    "video": "level_14"
   },
   "level_15": {
     "id": "level_15",
