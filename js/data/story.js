@@ -1020,7 +1020,8 @@ export const CUTSCENES = {
         "speaker": "ROYAL VANGUARD DISPATCH",
         "caption": "Enter the Ember Gauntlet! Anchor Frost Obelisks in the scorching hairpins and unleash Rooks, Bishops, and Queens — the road to Malakor’s throne begins here."
       }
-    ]
+    ],
+    "video": "chapter3"
   },
   "level_14": {
     "id": "level_14",
