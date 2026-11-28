@@ -862,7 +862,8 @@ export const CUTSCENES = {
         "speaker": "ROYAL VANGUARD DISPATCH",
         "caption": "Build an unbreakable Rook and Frost Obelisk fireline along the ramparts! Hold the trenches through every iron wave to force the gates of the Twin Monoliths."
       }
-    ]
+    ],
+    "video": "level_11"
   },
   "level_12": {
     "id": "level_12",
