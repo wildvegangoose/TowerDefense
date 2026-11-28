@@ -704,7 +704,8 @@ export const CUTSCENES = {
         "speaker": "ROYAL VANGUARD DISPATCH",
         "caption": "Station Knights beside a buffing King on the elevated ridges to fork both frost canyons simultaneously — break the Charger stampede before it clears the pass!"
       }
-    ]
+    ],
+    "video": "level_09"
   },
   "level_10": {
     "id": "level_10",
