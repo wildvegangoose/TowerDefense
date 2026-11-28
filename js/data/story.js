@@ -1178,7 +1178,8 @@ export const CUTSCENES = {
         "speaker": "ROYAL VANGUARD DISPATCH",
         "caption": "Bring piercing Bishops, Frost Obelisks, and concentrated Queen-Rook bursts! Break the Cleric conclave quickly before their synchronized healing outpaces your line."
       }
-    ]
+    ],
+    "video": "level_15"
   },
   "level_16": {
     "id": "level_16",
