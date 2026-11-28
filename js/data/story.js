@@ -783,7 +783,8 @@ export const CUTSCENES = {
         "speaker": "ROYAL VANGUARD DISPATCH",
         "caption": "Claim the grand diagonal colonnades with Bishops and Queens! Let refracted solar rays melt Malyss's iron armor and silence her cantors in a blaze of light."
       }
-    ]
+    ],
+    "video": "level_10"
   },
   "level_11": {
     "id": "level_11",
