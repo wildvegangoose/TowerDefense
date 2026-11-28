@@ -11,6 +11,7 @@ The 18 shipped level & Epilogue videos were generated with [`scripts/generate_op
 - Each shot is image-to-video from its painted keyframe, passed as a public `raw.githubusercontent.com` URL to `main` (push new keyframes before generating), with the global style suffix appended.
 - Shots are crossfade-stitched with the Veo stitcher (0.6s), re-encoded at CRF 23 capped at **1.8 Mbps** (~7 MB per 30s cutscene — the model's grainy output is ~21 MB otherwise), and loudness-normalized to **−16 LUFS** to match the Prologue.
 - Raw shots and job receipts go to `assets/videos/shots/` (git-ignored). Interrupted runs resume polling submitted jobs instead of paying twice. Cutscenes whose final MP4 exists are skipped unless named with `--cutscene` or `--force`.
+- **Budget holds:** OpenRouter reserves an estimated cost (~$2 for this model) per running job against your key's spending limit, and those holds can linger for a few minutes after jobs finish. On a capped key, keep `--concurrency` low (default 3); the script waits out budget refusals while its own jobs are running, and refused submissions are free.
 - After adding a video, set `"video": "<id>"` on that cutscene in `js/data/story.js`; captions follow each slide's `videoStart` (0, 7.4, 14.8, 22.2s for 4 × 8s shots).
 
 ```bash

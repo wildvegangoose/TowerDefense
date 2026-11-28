@@ -1494,7 +1494,8 @@ export const CUTSCENES = {
         "speaker": "CHRONICLE OF AETHELGARD",
         "caption": "The Sixty-Four Squares endure in peace, their silent sentinels watchful at the edge of the world. Thank you for defending Aethelgard, Grand Sovereign of TowerDeChess!"
       }
-    ]
+    ],
+    "video": "epilogue"
   }
 };
 
