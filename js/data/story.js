@@ -941,7 +941,8 @@ export const CUTSCENES = {
         "speaker": "ROYAL VANGUARD DISPATCH",
         "caption": "Crown both frozen islands with Queens, a King, and Frost Obelisks! Shatter Arch-Cantor Malyss's healing armada and open the bridge to the Crimson Citadel!"
       }
-    ]
+    ],
+    "video": "level_12"
   },
   "chapter3": {
     "id": "chapter3",
