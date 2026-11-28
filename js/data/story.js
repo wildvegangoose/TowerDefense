@@ -1257,7 +1257,8 @@ export const CUTSCENES = {
         "speaker": "ROYAL VANGUARD DISPATCH",
         "caption": "Layer heavy Rooks and Frost Obelisks at the core keep! Crush the perimeter waves before the obsidian host breaks across the throne moat."
       }
-    ]
+    ],
+    "video": "level_16"
   },
   "level_17": {
     "id": "level_17",
