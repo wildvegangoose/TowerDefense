@@ -625,7 +625,8 @@ export const CUTSCENES = {
         "speaker": "ROYAL VANGUARD DISPATCH",
         "caption": "Pair Frost Obelisks inside the switchbacks with elevated Rooks and Queens — freeze the column in place and bring down warm golden thunder!"
       }
-    ]
+    ],
+    "video": "level_08"
   },
   "level_09": {
     "id": "level_09",
