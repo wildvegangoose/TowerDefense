@@ -61,6 +61,16 @@ DEFAULT_VIDEO_MAXRATE = "1800k"
 
 _print_lock = threading.Lock()
 _abort = threading.Event()
+# Jobs currently holding budget on the key (OpenRouter reserves an estimate per running job)
+_inflight_lock = threading.Lock()
+_inflight = 0
+
+
+def _track_inflight(delta: int) -> int:
+    global _inflight
+    with _inflight_lock:
+        _inflight += delta
+        return _inflight
 
 
 def log(msg: str) -> None:
@@ -184,21 +194,30 @@ def generate_shot(
                     "frame_type": "first_frame",
                 }
             ]
-        for attempt in range(5):
+        budget_waits = 0
+        attempt = 0
+        while True:
             try:
                 submitted = api_request("POST", f"{API_BASE}/videos", api_key, body)
                 break
             except urllib.error.HTTPError as err:
                 text = http_error_text(err)
-                if err.code == 429 and attempt < 4:
-                    time.sleep(int(err.headers.get("Retry-After") or 10 * (attempt + 1)))
+                attempt += 1
+                if err.code == 429 and attempt < 5:
+                    time.sleep(int(err.headers.get("Retry-After") or 10 * attempt))
                     continue
-                if err.code in (402, 403) and "moderation" not in text.lower():
-                    _abort.set()  # Budget / key limit reached: stop submitting new jobs
+                budget_error = err.code in (402, 403) and "moderation" not in text.lower()
+                # Running jobs' cost holds count toward the key limit: wait for them to settle
+                if budget_error and _track_inflight(0) > 0 and budget_waits < 40:
+                    budget_waits += 1
+                    if budget_waits == 1:
+                        log(f"  [wait] {shot['id']}: key budget held by running jobs, retrying as they finish")
+                    time.sleep(int(err.headers.get("Retry-After") or 20))
+                    continue
+                if budget_error:
+                    _abort.set()  # Genuinely out of budget: stop submitting new jobs
                 log(f"  [FAIL] {shot['id']}: submit HTTP {err.code}: {text}")
                 return None, 0.0
-        else:
-            return None, 0.0
         receipt = {"id": submitted["id"], "polling_url": submitted["polling_url"], "status": submitted.get("status")}
         receipt_path.write_text(json.dumps(receipt, indent=1))
         log(f"  [submitted] {shot['id']} -> {receipt['id']}")
@@ -207,17 +226,21 @@ def generate_shot(
 
     # Poll until terminal
     status: dict[str, Any] = receipt
-    while status.get("status") not in TERMINAL_STATUSES:
-        time.sleep(poll_seconds)
-        try:
-            status = api_request("GET", receipt["polling_url"], api_key)
-        except urllib.error.HTTPError as err:
-            if err.code >= 500 or err.code == 429:
+    _track_inflight(+1)
+    try:
+        while status.get("status") not in TERMINAL_STATUSES:
+            time.sleep(poll_seconds)
+            try:
+                status = api_request("GET", receipt["polling_url"], api_key)
+            except urllib.error.HTTPError as err:
+                if err.code >= 500 or err.code == 429:
+                    continue
+                log(f"  [FAIL] {shot['id']}: poll HTTP {err.code}: {http_error_text(err)}")
+                return None, 0.0
+            except urllib.error.URLError:
                 continue
-            log(f"  [FAIL] {shot['id']}: poll HTTP {err.code}: {http_error_text(err)}")
-            return None, 0.0
-        except urllib.error.URLError:
-            continue
+    finally:
+        _track_inflight(-1)
     receipt.update({k: status.get(k) for k in ("status", "usage", "error", "unsigned_urls")})
     receipt_path.write_text(json.dumps(receipt, indent=1))
 
@@ -297,7 +320,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--no-stitch", action="store_true", help="Render shots only")
     p.add_argument("--video-maxrate", default=DEFAULT_VIDEO_MAXRATE,
                    help=f"H.264 bitrate cap for stitched cutscenes (default: {DEFAULT_VIDEO_MAXRATE})")
-    p.add_argument("--concurrency", type=int, default=4, help="Parallel video jobs (default: 4)")
+    p.add_argument("--concurrency", type=int, default=3,
+                   help="Parallel video jobs (default: 3). Each running job holds an estimated cost against "
+                        "your key limit until it finishes, so keep this low on budget-limited keys")
     p.add_argument("--poll-seconds", type=int, default=15)
     p.add_argument("--max-cost", type=float, default=None, help="Abort before submitting if the estimate exceeds this USD")
     p.add_argument("--keyframe-base-url", default=DEFAULT_KEYFRAME_BASE_URL,

@@ -230,7 +230,8 @@ export const CUTSCENES = {
         "speaker": "ROYAL VANGUARD DISPATCH",
         "caption": "Line your Bishops along the long diagonal terraces to cleave entire columns and sunder heavy armor — silence the Clerics before their dark chorus reaches the summit!"
       }
-    ]
+    ],
+    "video": "level_03"
   },
   "level_04": {
     "id": "level_04",
@@ -308,7 +309,8 @@ export const CUTSCENES = {
         "speaker": "ROYAL VANGUARD DISPATCH",
         "caption": "Anchor your Rooks at the ends of long straightaways! Their armor-piercing blasts will blow Vaelor's living keeps back to rubble."
       }
-    ]
+    ],
+    "video": "level_04"
   },
   "level_05": {
     "id": "level_05",
