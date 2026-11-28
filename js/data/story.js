@@ -388,7 +388,8 @@ export const CUTSCENES = {
         "speaker": "ROYAL VANGUARD DISPATCH",
         "caption": "Command the heart of the spiral with the Queen! Chain her starlight volleys across the wet corridors and break the encirclement before the Citadel gates are exposed."
       }
-    ]
+    ],
+    "video": "level_05"
   },
   "level_06": {
     "id": "level_06",
