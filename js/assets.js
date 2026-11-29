@@ -24,8 +24,11 @@ export const SHEET_META = {
   enemy_footman: { cols: 4, rows: 2, frontFacesRight: true, backFacesRight: true, fps: 7.5 },
   enemy_lancer: { cols: 4, rows: 2, frontFacesRight: true, backFacesRight: true, fps: 10.5 },
   enemy_bastion: { cols: 4, rows: 2, frontFacesRight: true, backFacesRight: true, fps: 5.2 },
+  enemy_bastion_attack: { cols: 4, rows: 2, frontFacesRight: true, backFacesRight: true, isAttack: true },
   enemy_cleric: { cols: 4, rows: 2, frontFacesRight: true, backFacesRight: false, fps: 6.2 },
+  enemy_cleric_attack: { cols: 4, rows: 2, frontFacesRight: true, backFacesRight: false, isAttack: true },
   enemy_warlord: { cols: 4, rows: 2, frontFacesRight: true, backFacesRight: true, fps: 5.5 },
+  enemy_warlord_attack: { cols: 4, rows: 2, frontFacesRight: true, backFacesRight: true, isAttack: true },
 
   piece_pawn: { cols: 4, rows: 2, frontFacesRight: true, backFacesRight: false, isTower: true },
   piece_knight: { cols: 4, rows: 2, frontFacesRight: true, backFacesRight: true, isTower: true },

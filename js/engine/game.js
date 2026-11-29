@@ -941,6 +941,7 @@ export class GameEngine {
     for (const e of this.enemies) {
       if (!e.alive) continue;
       e.hitFlash = Math.max(0, e.hitFlash - dt * 5);
+      if (e.attackAnim > 0) e.attackAnim = Math.max(0, e.attackAnim - dt * 1.45);
       if (e.slowTimer > 0) {
         e.slowTimer = Math.max(0, e.slowTimer - dt);
         if (e.slowTimer === 0) e.slowAmount = 0;
@@ -1170,6 +1171,15 @@ export class GameEngine {
     tower.hitFlash = 1.0;
 
     if (attacker) {
+      // Trigger dedicated siege-attack animation oriented directly toward the targeted tower!
+      attacker.attackAnim = 1.0;
+      const adx = tx - attacker.x;
+      const ady = ty - attacker.y;
+      const asDx = adx - ady;
+      const asDy = adx + ady;
+      attacker.attackFacingX = Math.abs(asDx) > 0.05 ? (asDx < 0 ? -1 : 1) : attacker.facingX;
+      attacker.attackFacingBack = Math.abs(asDy) > 0.05 ? asDy < 0 : attacker.facingBack;
+
       this.beams.push({
         x1: attacker.x,
         y1: attacker.y,
@@ -1233,6 +1243,7 @@ export class GameEngine {
       id: this.nextEntityId++,
       typeId,
       pathIndex,
+      attackSprite: cfg.attacksTowers ? `${cfg.sprite}_attack` : null,
       hp: cfg.maxHp,
       x: customPos ? customPos.x : sx + 0.5,
       y: customPos ? customPos.y : sy + 0.5,
@@ -1240,6 +1251,9 @@ export class GameEngine {
       pathProgress: customPos ? customPos.pathProgress : 100 - (path.length - 1),
       facingX: initScreenDx < 0 ? -1 : 1,
       facingBack: initScreenDy < 0,
+      attackAnim: 0,
+      attackFacingX: initScreenDx < 0 ? -1 : 1,
+      attackFacingBack: initScreenDy < 0,
       animTime: Math.random() * 1.6,
       alive: true,
       hitFlash: 0,
@@ -2353,10 +2367,29 @@ export class GameEngine {
 
   _drawEnemy(ctx, enemy) {
     const groundP = this.boardToScreen(enemy.x, enemy.y, 0.02);
-    const sheet = SHEETS[enemy.sprite];
-    const meta = SHEET_META[enemy.sprite];
+    const isAttacking =
+      enemy.attackAnim > 0 &&
+      enemy.attackSprite &&
+      SHEETS[enemy.attackSprite] &&
+      SHEET_META[enemy.attackSprite];
+    const sheet = isAttacking ? SHEETS[enemy.attackSprite] : SHEETS[enemy.sprite];
+    const meta = isAttacking ? SHEET_META[enemy.attackSprite] : SHEET_META[enemy.sprite];
 
     this._drawIsoShadow(ctx, groundP.x, groundP.y + this.tileH * 0.05, this.tileW * 0.27 * enemy.scale);
+
+    // Subtle fiery / arcane siege-strike ring on the basalt trench during tower attack
+    if (isAttacking) {
+      ctx.save();
+      const pulse = Math.sin((1 - enemy.attackAnim) * Math.PI);
+      const rx = this.tileW * (0.31 + pulse * 0.09) * enemy.scale;
+      ctx.strokeStyle = enemy.towerAttackColor || '#ff7847';
+      ctx.globalAlpha = 0.35 + pulse * 0.5;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.ellipse(groundP.x, groundP.y + this.tileH * 0.04, rx, rx * this.isoRatio, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Isometric glacial chill ring lying flat on the basalt trench
     if (enemy.slowTimer > 0) {
@@ -2372,8 +2405,16 @@ export class GameEngine {
       ctx.restore();
     }
 
+    let attackFrameIdx = 0;
+    let attackScale = 1;
+    if (isAttacking) {
+      const p = Math.min(0.999, Math.max(0, 1 - enemy.attackAnim));
+      attackFrameIdx = p < 0.22 ? 0 : p < 0.52 ? 1 : p < 0.82 ? 2 : 3;
+      attackScale = attackFrameIdx === 1 || attackFrameIdx === 2 ? 1.12 : 1.04;
+    }
+
     const hitScale = 1 + enemy.hitFlash * 0.07;
-    const drawSize = this.tileW * (sheet ? 0.98 : 0.84) * enemy.scale * hitScale;
+    const drawSize = this.tileW * (sheet ? 0.98 : 0.84) * enemy.scale * hitScale * attackScale;
 
     ctx.save();
     ctx.translate(groundP.x, groundP.y);
@@ -2386,10 +2427,14 @@ export class GameEngine {
     if (sheet && meta) {
       const fw = sheet.width / meta.cols;
       const fh = sheet.height / meta.rows;
-      const row = enemy.facingBack ? 1 : 0;
-      const frameIdx = Math.floor((enemy.animTime || 0) * (meta.fps || 7)) % meta.cols;
+      const facingBack = isAttacking ? enemy.attackFacingBack : enemy.facingBack;
+      const facingX = isAttacking ? (enemy.attackFacingX ?? enemy.facingX) : enemy.facingX;
+      const row = facingBack ? 1 : 0;
+      const frameIdx = isAttacking
+        ? attackFrameIdx
+        : Math.floor((enemy.animTime || 0) * (meta.fps || 7)) % meta.cols;
       const nativeRight = row === 0 ? meta.frontFacesRight : meta.backFacesRight;
-      const flipX = (enemy.facingX > 0) !== nativeRight;
+      const flipX = (facingX > 0) !== nativeRight;
 
       if (flipX) ctx.scale(-1, 1);
       ctx.drawImage(

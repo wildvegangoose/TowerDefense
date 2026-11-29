@@ -400,7 +400,7 @@ export const LEVELS = [
     subtitle: 'Glacial Rift Finale',
     unlocksPiece: null,
     featuredPiece: 'queen',
-    startingGold: 435,
+    startingGold: 460,
     startingLives: 10,
     description: 'The final stronghold of the Glacial Rift! Twin northern rifts flank two symmetrical frozen monolith islands before converging south — crown the center with Queens, a King, and Frost Obelisks.',
     waypoints: [
@@ -411,7 +411,7 @@ export const LEVELS = [
       [[7, 0], [5, 0], [5, 3], [7, 3], [7, 5], [6, 5], [6, 7], [1, 7]],
     ],
     waves: [
-      { groups: [{ type: 'lancer', count: 24, interval: 0.32 }, { type: 'footman', count: 20, interval: 0.36, delay: 0.8 }] },
+      { groups: [{ type: 'lancer', count: 16, interval: 0.4 }, { type: 'footman', count: 16, interval: 0.42, delay: 0.9 }] },
       { groups: [{ type: 'bastion', count: 7, interval: 1.15 }, { type: 'cleric', count: 4, interval: 1.1, delay: 0.8 }] },
       { groups: [{ type: 'lancer', count: 28, interval: 0.28 }, { type: 'bastion', count: 7, interval: 1.05, delay: 0.9 }, { type: 'cleric', count: 5, interval: 0.95, delay: 0.7 }] },
       { groups: [{ type: 'warlord', count: 2, interval: 3.6 }, { type: 'cleric', count: 5, interval: 0.95, delay: 0.9 }, { type: 'footman', count: 22, interval: 0.3, delay: 0.8 }] },
