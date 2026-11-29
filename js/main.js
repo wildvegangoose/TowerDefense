@@ -447,15 +447,17 @@ class TowerDeChessApp {
       onGameEnd: (result) => this._handleGameEnd(result),
     });
 
+    const boardWrap = document.querySelector('.board-wrapper');
     const stage = document.querySelector('.board-stage');
-    if (stage && typeof ResizeObserver !== 'undefined') {
+    const obsTarget = boardWrap || stage;
+    if (obsTarget && typeof ResizeObserver !== 'undefined') {
       const ro = new ResizeObserver(() => {
         if (this.el.screenGame.classList.contains('active')) {
           this.engine.resize();
           if (this.weatherEnabled) this.weather?.resize();
         }
       });
-      ro.observe(stage);
+      ro.observe(obsTarget);
     }
 
     window.addEventListener('resize', () => {
@@ -1703,31 +1705,29 @@ class TowerDeChessApp {
     const rail = this.el.tacticsRail;
     if (!rail) return;
 
+    const wasHidden = rail.classList.contains('hidden');
     if (!this.currentLevel || !areTacticsEnabledForLevel(this.currentLevel, this.progress.highestUnlocked)) {
       rail.classList.add('hidden');
+      rail.dataset.tacticSig = '';
       rail.innerHTML = '';
+      if (!wasHidden) this.engine?.resize();
       return;
     }
 
     const unlocked = getUnlockedTacticsForContext(this.currentLevel, this.progress.highestUnlocked);
     if (unlocked.length === 0) {
       rail.classList.add('hidden');
+      rail.dataset.tacticSig = '';
       rail.innerHTML = '';
+      if (!wasHidden) this.engine?.resize();
       return;
     }
 
     rail.classList.remove('hidden');
     const activeMap = tacticsState?.active || {};
     const cdMap = tacticsState?.cooldowns || {};
-    const shortLabels = {
-      pin: 'Pin',
-      fork: 'Fork',
-      skewer: 'Skewer',
-      castling: 'Castle',
-      checkmate: 'Mate',
-    };
 
-    // Rebuild rail buttons only when the unlocked tactic list changes, then patch live states smoothly
+    // Rebuild bar buttons only when the unlocked tactic list changes, then patch live states smoothly
     const keySig = unlocked.map((t) => t.id).join(',');
     if (rail.dataset.tacticSig !== keySig) {
       rail.dataset.tacticSig = keySig;
@@ -1742,9 +1742,12 @@ class TowerDeChessApp {
           <span class="tactic-medallion" style="--tactic-accent: ${t.accent};">
             <img src="${getTacticIconUrl(t.icon)}" alt="${t.name}" class="tactic-icon-img" />
             <span class="tactic-timer-overlay hidden"></span>
+            <span class="tactic-count-badge">0</span>
           </span>
-          <span class="tactic-count-badge">0</span>
-          <span class="tactic-label">${shortLabels[t.id] || t.name}</span>
+          <span class="tactic-meta">
+            <span class="tactic-label">${t.name}</span>
+            <span class="tactic-sub">${t.badge}</span>
+          </span>
         `;
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1752,6 +1755,11 @@ class TowerDeChessApp {
         });
         rail.appendChild(btn);
       }
+      if (wasHidden) {
+        requestAnimationFrame(() => this.engine?.resize());
+      }
+    } else if (wasHidden) {
+      requestAnimationFrame(() => this.engine?.resize());
     }
 
     for (const t of unlocked) {
@@ -2549,7 +2557,7 @@ class TowerDeChessApp {
       <div>
         <h3 class="codex-section-title">Timed Royal Chess Tactics (Unlocked After Level 5)</h3>
         <p class="result-summary" style="margin-bottom: 12px; text-align: left;">
-          Starting at Level 6, timed Chess Tactics appear on the left edge of the board. Earn consumable charges by conquering Level 6+ stages or watching optional rewarded ads between battles.
+          Starting at Level 6, timed Chess Tactics appear directly above the chessboard. Earn consumable charges by conquering Level 6+ stages or watching optional rewarded ads between battles.
         </p>
         <div class="codex-grid">${cards}</div>
       </div>

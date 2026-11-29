@@ -2147,9 +2147,11 @@ body {
   flex: 1;
   min-height: 0;
   display: flex;
-  align-items: stretch;
+  flex-direction: column;
+  align-items: center;
   justify-content: stretch;
-  padding: 8px;
+  gap: 6px;
+  padding: 6px 8px 8px;
   position: relative;
 }
 
@@ -3917,25 +3919,26 @@ body {
   }
 }
 
-/* ==================== LEFT-MIDDLE TIMED CHESS TACTICS RAIL (LV 6+) ==================== */
+/* ==================== ABOVE-BOARD HORIZONTAL TIMED CHESS TACTICS BAR (LV 6+) ==================== */
 
 .tactics-rail {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
+  position: relative;
+  flex-shrink: 0;
   z-index: 16;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
   gap: 8px;
-  padding: 9px 7px;
-  border-radius: 22px;
-  background: linear-gradient(180deg, rgba(44, 29, 18, 0.92), rgba(24, 15, 10, 0.94));
-  border: 1px solid rgba(218, 174, 96, 0.42);
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(48, 32, 20, 0.94), rgba(24, 15, 10, 0.96));
+  border: 1px solid rgba(224, 178, 98, 0.48);
   box-shadow:
-    0 12px 28px rgba(0, 0, 0, 0.52),
-    inset 0 1px 0 rgba(255, 224, 156, 0.2);
+    0 10px 24px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 224, 156, 0.22);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
@@ -3947,35 +3950,52 @@ body {
 .tactic-btn {
   position: relative;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 3px;
-  padding: 2px;
-  background: transparent;
-  border: none;
+  gap: 9px;
+  padding: 5px 11px 5px 6px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, rgba(68, 46, 28, 0.72), rgba(34, 22, 14, 0.86));
+  border: 1px solid rgba(218, 174, 96, 0.32);
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 232, 178, 0.14);
   color: var(--ivory);
   cursor: pointer;
-  transition: transform 0.14s ease, filter 0.14s ease, opacity 0.16s ease;
+  transition: transform 0.14s ease, border-color 0.14s ease, filter 0.14s ease, opacity 0.16s ease, box-shadow 0.14s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
 .tactic-btn:hover:not(:disabled) {
-  transform: scale(1.06);
+  transform: translateY(-1px);
+  border-color: rgba(242, 198, 110, 0.75);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.45),
+    0 0 12px rgba(240, 184, 72, 0.2);
 }
 
 .tactic-btn:active:not(:disabled) {
-  transform: scale(0.95);
+  transform: scale(0.96);
+}
+
+.tactic-btn.is-active {
+  border-color: rgba(255, 212, 102, 0.9);
+  background: linear-gradient(180deg, rgba(102, 68, 28, 0.86), rgba(48, 30, 14, 0.92));
+  box-shadow:
+    0 0 16px rgba(255, 206, 92, 0.42),
+    0 4px 12px rgba(0, 0, 0, 0.48);
 }
 
 .tactic-medallion {
   position: relative;
-  width: 50px;
-  height: 50px;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
   border-radius: 50%;
   padding: 3px;
   background: radial-gradient(circle at 30% 25%, #e6bc6a, #7a5422);
   box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.55),
+    0 4px 10px rgba(0, 0, 0, 0.52),
     inset 0 1px 2px rgba(255, 240, 196, 0.5);
   display: flex;
   align-items: center;
@@ -3988,8 +4008,8 @@ body {
     rgba(34, 22, 14, 0.92) 0deg
   );
   box-shadow:
-    0 0 16px rgba(255, 206, 92, 0.72),
-    0 4px 12px rgba(0, 0, 0, 0.55);
+    0 0 14px rgba(255, 206, 92, 0.75),
+    0 4px 10px rgba(0, 0, 0, 0.55);
   animation: tacticActivePulse 1.3s ease-in-out infinite;
 }
 
@@ -4002,7 +4022,7 @@ body {
 }
 
 .tactic-btn.is-empty:not(.is-active) {
-  opacity: 0.52;
+  opacity: 0.54;
 }
 
 .tactic-btn.is-empty:not(.is-active) .tactic-medallion {
@@ -4023,11 +4043,11 @@ body {
   position: absolute;
   inset: 3px;
   border-radius: 50%;
-  background: rgba(16, 10, 6, 0.62);
+  background: rgba(16, 10, 6, 0.68);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 800;
   color: #ffe388;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
@@ -4036,20 +4056,20 @@ body {
 
 .tactic-count-badge {
   position: absolute;
-  top: -3px;
-  right: -4px;
-  min-width: 20px;
-  height: 20px;
+  top: -4px;
+  right: -5px;
+  min-width: 21px;
+  height: 21px;
   padding: 0 5px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #f3ca72, #b87e28);
+  background: linear-gradient(180deg, #f5cf78, #ba8028);
   color: #1f1207;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 800;
   line-height: 20px;
   text-align: center;
   border: 1.5px solid #22140b;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.58);
 }
 
 .tactic-btn.is-empty .tactic-count-badge {
@@ -4058,14 +4078,33 @@ body {
   border-color: rgba(212, 168, 96, 0.25);
 }
 
+.tactic-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+
 .tactic-label {
   font-family: 'Cinzel', Georgia, serif;
-  font-size: 0.62rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #ead6b0;
+  letter-spacing: 0.03em;
+  color: #f6e7c8;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
-  line-height: 1;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.tactic-sub {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #d6b67c;
+  line-height: 1.05;
+  white-space: nowrap;
 }
 
 @keyframes tacticActivePulse {
@@ -4336,34 +4375,86 @@ body {
   justify-content: space-between;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 1180px) {
   .tactics-rail {
-    left: 6px;
-    padding: 6px 4px;
-    gap: 5px;
-    border-radius: 16px;
+    gap: 6px;
+    padding: 5px 8px;
+  }
+
+  .tactic-btn {
+    gap: 7px;
+    padding: 4px 9px 4px 5px;
   }
 
   .tactic-medallion {
-    width: 39px;
-    height: 39px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .tactic-label {
+    font-size: 0.76rem;
+  }
+
+  .tactic-sub {
+    font-size: 0.6rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .tactics-rail {
+    width: 100%;
+    padding: 5px 6px;
+    gap: 5px;
+    border-radius: 14px;
+  }
+
+  .tactic-btn {
+    flex: 1 1 0;
+    max-width: 108px;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 5px 3px 4px;
+    border-radius: 11px;
+  }
+
+  .tactic-medallion {
+    width: 46px;
+    height: 46px;
     padding: 2.5px;
   }
 
   .tactic-count-badge {
-    min-width: 17px;
-    height: 17px;
-    line-height: 17px;
-    font-size: 0.62rem;
+    top: -3px;
+    right: -4px;
+    min-width: 19px;
+    height: 19px;
+    line-height: 18px;
+    font-size: 0.68rem;
     padding: 0 4px;
   }
 
+  .tactic-meta {
+    align-items: center;
+    text-align: center;
+    width: 100%;
+  }
+
   .tactic-label {
-    font-size: 0.54rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.01em;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tactic-sub {
+    display: none;
   }
 
   .tactic-timer-overlay {
-    font-size: 0.64rem;
+    font-size: 0.72rem;
   }
 }
 

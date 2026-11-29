@@ -220,13 +220,13 @@ export class GameEngine {
   }
 
   resize() {
-    const stage = this.canvas.closest('.board-stage') || this.canvas.parentElement;
-    if (!stage) return;
-    const style = window.getComputedStyle(stage);
+    const container = this.canvas.parentElement || this.canvas.closest('.board-stage');
+    if (!container) return;
+    const style = window.getComputedStyle(container);
     const padX = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
     const padY = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
-    const availW = Math.floor(stage.clientWidth - padX);
-    const availH = Math.floor(stage.clientHeight - padY);
+    const availW = Math.floor(container.clientWidth - padX);
+    const availH = Math.floor(container.clientHeight - padY);
     if (availW <= 0 || availH <= 0) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
