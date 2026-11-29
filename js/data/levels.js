@@ -62,6 +62,20 @@ export function expandWaypoints(waypoints) {
   return tiles;
 }
 
+/**
+ * Returns an array of expanded tile-paths for a level (1 path for classic levels,
+ * 2 or 3 converging paths for multi-rift levels starting at Level 8).
+ */
+export function getLevelPaths(level) {
+  const rawPaths =
+    Array.isArray(level?.paths) && level.paths.length > 0
+      ? level.paths
+      : level?.waypoints
+      ? [level.waypoints]
+      : [];
+  return rawPaths.map((wp) => expandWaypoints(wp));
+}
+
 export const LEVELS = [
   // ==================== CHAPTER I: THE IVORY RANKS (Levels 1-6) ====================
   {
@@ -265,9 +279,13 @@ export const LEVELS = [
     featuredPiece: 'obelisk',
     startingGold: 350,
     startingLives: 10,
-    description: 'Icy switchbacks carve deep pockets across the pass. Anchor Frost Obelisks inside the hairpins so your Rooks and Queens can harvest slowed columns.',
+    description: 'Dual Obsidian Rifts tear open across the frozen pass! Invaders advance from both the west and east portals before converging down the icy switchback — anchor Frost Obelisks and Rooks at the confluence.',
     waypoints: [
-      [0, 1], [4, 1], [4, 0], [7, 0], [7, 3], [2, 3], [2, 5], [7, 5], [7, 7], [3, 7],
+      [0, 1], [3, 1], [3, 3], [1, 3], [1, 5], [6, 5], [6, 7], [3, 7],
+    ],
+    paths: [
+      [[0, 1], [3, 1], [3, 3], [1, 3], [1, 5], [6, 5], [6, 7], [3, 7]],
+      [[7, 0], [5, 0], [5, 3], [1, 3], [1, 5], [6, 5], [6, 7], [3, 7]],
     ],
     waves: [
       { groups: [{ type: 'footman', count: 20, interval: 0.44 }, { type: 'lancer', count: 10, interval: 0.42, delay: 0.8 }] },
@@ -293,9 +311,13 @@ export const LEVELS = [
     featuredPiece: 'knight',
     startingGold: 390,
     startingLives: 10,
-    description: 'Two narrow canyons snake past elevated ridges. Position Knights and a buffing King on the high ground to fork Shadow Chargers across multiple lanes at once.',
+    description: 'Two rifts feed twin frost canyons from the north-west and south-west corners before meeting at the central crossing. Position Knights and a King on the high ground to fork both flanks at once.',
     waypoints: [
-      [0, 2], [2, 2], [2, 0], [5, 0], [5, 3], [1, 3], [1, 6], [6, 6], [6, 2], [7, 2], [7, 5],
+      [0, 0], [3, 0], [3, 2], [1, 2], [1, 4], [5, 4], [5, 2], [7, 2], [7, 6], [4, 6],
+    ],
+    paths: [
+      [[0, 0], [3, 0], [3, 2], [1, 2], [1, 4], [5, 4], [5, 2], [7, 2], [7, 6], [4, 6]],
+      [[0, 7], [2, 7], [2, 5], [0, 5], [0, 4], [5, 4], [5, 2], [7, 2], [7, 6], [4, 6]],
     ],
     waves: [
       { groups: [{ type: 'footman', count: 16, interval: 0.48 }, { type: 'lancer', count: 10, interval: 0.46, delay: 0.9 }] },
@@ -380,9 +402,13 @@ export const LEVELS = [
     featuredPiece: 'queen',
     startingGold: 435,
     startingLives: 10,
-    description: 'The final stronghold of the Glacial Rift! Two symmetrical frozen islands divide the enemy march — crown them with Queens, a King, and Frost Obelisks to break the Warlord vanguard.',
+    description: 'The final stronghold of the Glacial Rift! Twin northern rifts flank two symmetrical frozen monolith islands before converging south — crown the center with Queens, a King, and Frost Obelisks.',
     waypoints: [
-      [0, 3], [0, 0], [3, 0], [3, 3], [4, 3], [4, 0], [7, 0], [7, 4], [5, 4], [5, 7], [2, 7], [2, 5], [0, 5], [0, 7],
+      [0, 0], [2, 0], [2, 3], [0, 3], [0, 5], [6, 5], [6, 7], [1, 7],
+    ],
+    paths: [
+      [[0, 0], [2, 0], [2, 3], [0, 3], [0, 5], [6, 5], [6, 7], [1, 7]],
+      [[7, 0], [5, 0], [5, 3], [7, 3], [7, 5], [6, 5], [6, 7], [1, 7]],
     ],
     waves: [
       { groups: [{ type: 'lancer', count: 24, interval: 0.32 }, { type: 'footman', count: 20, interval: 0.36, delay: 0.8 }] },
@@ -466,11 +492,15 @@ export const LEVELS = [
     subtitle: 'Blighted Cloister',
     unlocksPiece: null,
     featuredPiece: 'bishop',
-    startingGold: 515,
+    startingGold: 535,
     startingLives: 10,
-    description: 'Blighted Clerics march in tight healing phalanxes alongside armored Bastions. Piercing Bishops and heavy Rook bursts are vital to outpace their dark mending.',
+    description: 'Blighted Clerics surge from dual western rifts in a pincer cloister assault. Piercing Bishops and heavy Rook bursts at the central merge are vital to outpace their dark mending.',
     waypoints: [
-      [0, 1], [3, 1], [3, 0], [6, 0], [6, 3], [2, 3], [2, 5], [7, 5], [7, 7], [1, 7], [1, 4], [0, 4],
+      [0, 0], [3, 0], [3, 3], [5, 3], [5, 1], [7, 1], [7, 5], [4, 5], [4, 7], [7, 7],
+    ],
+    paths: [
+      [[0, 0], [3, 0], [3, 3], [5, 3], [5, 1], [7, 1], [7, 5], [4, 5], [4, 7], [7, 7]],
+      [[0, 7], [2, 7], [2, 5], [0, 5], [0, 3], [5, 3], [5, 1], [7, 1], [7, 5], [4, 5], [4, 7], [7, 7]],
     ],
     waves: [
       { groups: [{ type: 'footman', count: 20, interval: 0.42 }, { type: 'cleric', count: 2, interval: 1.35, delay: 0.9 }] },
@@ -528,9 +558,13 @@ export const LEVELS = [
     featuredPiece: 'obelisk',
     startingGold: 565,
     startingLives: 10,
-    description: 'Staggered battlements weave across every rank of the board. Only complete synergy between Frost Obelisks, Bishops, Rooks, Knights, Queens, and the King can halt the Dread March.',
+    description: 'Twin northern rifts pour down staggered volcanic battlements before fusing into a blazing southern gauntlet. Complete synergy between Frost Obelisks, Bishops, Rooks, Queens, and the King is vital.',
     waypoints: [
-      [0, 0], [3, 0], [3, 2], [6, 2], [6, 0], [7, 0], [7, 4], [4, 4], [4, 6], [7, 6], [7, 7], [1, 7], [1, 3], [0, 3],
+      [0, 0], [2, 0], [2, 2], [0, 2], [0, 4], [6, 4], [6, 6], [2, 6], [2, 7], [0, 7],
+    ],
+    paths: [
+      [[0, 0], [2, 0], [2, 2], [0, 2], [0, 4], [6, 4], [6, 6], [2, 6], [2, 7], [0, 7]],
+      [[7, 0], [5, 0], [5, 2], [7, 2], [7, 4], [6, 4], [6, 6], [2, 6], [2, 7], [0, 7]],
     ],
     waves: [
       { groups: [{ type: 'footman', count: 22, interval: 0.38 }, { type: 'lancer', count: 14, interval: 0.36, delay: 0.8 }] },
@@ -559,9 +593,14 @@ export const LEVELS = [
     featuredPiece: 'king',
     startingGold: 610,
     startingLives: 10,
-    description: 'The final battle for the Royal Board! Four sweeping siege ranks stand between the Crimson Warlord armada and your Citadel Gate. Marshal every promoted piece for checkmate!',
+    description: 'The final battle for the Royal Board! Three Obsidian Rifts shatter the northern horizon, pouring the Crimson Warlord armada down three fronts toward your Citadel Gate. Marshal every promoted piece for checkmate!',
     waypoints: [
-      [0, 0], [7, 0], [7, 2], [1, 2], [1, 4], [6, 4], [6, 6], [0, 6], [0, 7], [7, 7],
+      [0, 0], [2, 0], [2, 2], [0, 2], [0, 4], [6, 4], [6, 6], [0, 6], [0, 7],
+    ],
+    paths: [
+      [[0, 0], [2, 0], [2, 2], [0, 2], [0, 4], [6, 4], [6, 6], [0, 6], [0, 7]],
+      [[4, 0], [4, 2], [2, 2], [0, 2], [0, 4], [6, 4], [6, 6], [0, 6], [0, 7]],
+      [[7, 0], [7, 2], [5, 2], [5, 4], [6, 4], [6, 6], [0, 6], [0, 7]],
     ],
     waves: [
       { groups: [{ type: 'footman', count: 24, interval: 0.34 }, { type: 'lancer', count: 16, interval: 0.34, delay: 0.8 }] },
@@ -734,8 +773,23 @@ export function generateRandomBoardWaypoints() {
   return applyBoardSymmetry(tpl, Math.floor(Math.random() * 4), Math.random() < 0.5);
 }
 
+const QUICKMATCH_DUAL_RIFT_TEMPLATES = [
+  [
+    [[0, 1], [3, 1], [3, 3], [1, 3], [1, 5], [6, 5], [6, 7], [3, 7]],
+    [[7, 0], [5, 0], [5, 3], [1, 3], [1, 5], [6, 5], [6, 7], [3, 7]],
+  ],
+  [
+    [[0, 0], [3, 0], [3, 2], [1, 2], [1, 4], [5, 4], [5, 2], [7, 2], [7, 6], [4, 6]],
+    [[0, 7], [2, 7], [2, 5], [0, 5], [0, 4], [5, 4], [5, 2], [7, 2], [7, 6], [4, 6]],
+  ],
+  [
+    [[0, 0], [2, 0], [2, 3], [0, 3], [0, 5], [6, 5], [6, 7], [1, 7]],
+    [[7, 0], [5, 0], [5, 3], [7, 3], [7, 5], [6, 5], [6, 7], [1, 7]],
+  ],
+];
+
 /**
- * Generate a complete procedural Quick Match level with a random 8x8 path,
+ * Generate a complete procedural Quick Match level with a random 8x8 path (single or dual-rift),
  * random battlefield background (1..18), cohesive biome/weather, and 8 escalating waves.
  */
 export function generateQuickMatchLevel(lastBgId = null) {
@@ -749,8 +803,27 @@ export function generateQuickMatchLevel(lastBgId = null) {
   const ch = getChapterForLevel(refLevel.id);
   const titles = QUICKMATCH_ARENA_TITLES[chapter] || QUICKMATCH_ARENA_TITLES[1];
   const arenaName = titles[Math.floor(Math.random() * titles.length)];
-  const waypoints = generateRandomBoardWaypoints();
-  const pathLength = expandWaypoints(waypoints).length;
+
+  const useDualRift = Math.random() < 0.35;
+  let waypoints;
+  let paths = null;
+  let pathLength;
+  if (useDualRift) {
+    const tpl =
+      QUICKMATCH_DUAL_RIFT_TEMPLATES[
+        Math.floor(Math.random() * QUICKMATCH_DUAL_RIFT_TEMPLATES.length)
+      ];
+    const rot = Math.floor(Math.random() * 4);
+    const flipX = Math.random() < 0.5;
+    paths = tpl.map((wp) => applyBoardSymmetry(wp, rot, flipX));
+    waypoints = paths[0];
+    const uniqueTiles = new Set();
+    for (const p of paths) for (const [c, r] of expandWaypoints(p)) uniqueTiles.add(`${c},${r}`);
+    pathLength = uniqueTiles.size;
+  } else {
+    waypoints = generateRandomBoardWaypoints();
+    pathLength = expandWaypoints(waypoints).length;
+  }
 
   // Mild wave flavor variation so each skirmish has its own tactical tempo
   const rushBias = Math.random() < 0.5;
@@ -763,13 +836,16 @@ export function generateQuickMatchLevel(lastBgId = null) {
     chapter,
     weather: refLevel.weather,
     name: arenaName,
-    subtitle: `Quick Match • ${ch.name}`,
+    subtitle: `Quick Match • ${ch.name}${useDualRift ? ' • Dual Rifts' : ''}`,
     unlocksPiece: null,
     featuredPiece: null,
-    startingGold: 340,
+    startingGold: useDualRift ? 360 : 340,
     startingLives: 10,
-    description: `Procedurally charted ${pathLength}-tile battlefield in ${ch.name}. Every royal defender is unlocked — adapt your formation to the random lanes!`,
+    description: useDualRift
+      ? `Dual-Rift ${pathLength}-tile skirmish in ${ch.name}! Defend both portals and anchor the convergence trench.`
+      : `Procedurally charted ${pathLength}-tile battlefield in ${ch.name}. Every royal defender is unlocked — adapt your formation to the random lanes!`,
     waypoints,
+    ...(paths ? { paths } : {}),
     waves: [
       { groups: [{ type: 'footman', count: 16, interval: 0.48 }, { type: 'lancer', count: rushBias ? 10 : 7, interval: 0.44, delay: 0.8 }] },
       { groups: [{ type: 'bastion', count: 4, interval: 1.45 }, { type: 'footman', count: 14, interval: 0.44, delay: 0.8 }, { type: 'lancer', count: 8, interval: 0.42, delay: 0.9 }] },

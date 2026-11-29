@@ -5364,6 +5364,20 @@ function expandWaypoints(waypoints) {
   }
   return tiles;
 }
+
+/**
+ * Returns an array of expanded tile-paths for a level (1 path for classic levels,
+ * 2 or 3 converging paths for multi-rift levels starting at Level 8).
+ */
+function getLevelPaths(level) {
+  const rawPaths =
+    Array.isArray(level?.paths) && level.paths.length > 0
+      ? level.paths
+      : level?.waypoints
+      ? [level.waypoints]
+      : [];
+  return rawPaths.map((wp) => expandWaypoints(wp));
+}
 const LEVELS = [
   // ==================== CHAPTER I: THE IVORY RANKS (Levels 1-6) ====================
   {
@@ -5567,9 +5581,13 @@ const LEVELS = [
     featuredPiece: 'obelisk',
     startingGold: 350,
     startingLives: 10,
-    description: 'Icy switchbacks carve deep pockets across the pass. Anchor Frost Obelisks inside the hairpins so your Rooks and Queens can harvest slowed columns.',
+    description: 'Dual Obsidian Rifts tear open across the frozen pass! Invaders advance from both the west and east portals before converging down the icy switchback — anchor Frost Obelisks and Rooks at the confluence.',
     waypoints: [
-      [0, 1], [4, 1], [4, 0], [7, 0], [7, 3], [2, 3], [2, 5], [7, 5], [7, 7], [3, 7],
+      [0, 1], [3, 1], [3, 3], [1, 3], [1, 5], [6, 5], [6, 7], [3, 7],
+    ],
+    paths: [
+      [[0, 1], [3, 1], [3, 3], [1, 3], [1, 5], [6, 5], [6, 7], [3, 7]],
+      [[7, 0], [5, 0], [5, 3], [1, 3], [1, 5], [6, 5], [6, 7], [3, 7]],
     ],
     waves: [
       { groups: [{ type: 'footman', count: 20, interval: 0.44 }, { type: 'lancer', count: 10, interval: 0.42, delay: 0.8 }] },
@@ -5595,9 +5613,13 @@ const LEVELS = [
     featuredPiece: 'knight',
     startingGold: 390,
     startingLives: 10,
-    description: 'Two narrow canyons snake past elevated ridges. Position Knights and a buffing King on the high ground to fork Shadow Chargers across multiple lanes at once.',
+    description: 'Two rifts feed twin frost canyons from the north-west and south-west corners before meeting at the central crossing. Position Knights and a King on the high ground to fork both flanks at once.',
     waypoints: [
-      [0, 2], [2, 2], [2, 0], [5, 0], [5, 3], [1, 3], [1, 6], [6, 6], [6, 2], [7, 2], [7, 5],
+      [0, 0], [3, 0], [3, 2], [1, 2], [1, 4], [5, 4], [5, 2], [7, 2], [7, 6], [4, 6],
+    ],
+    paths: [
+      [[0, 0], [3, 0], [3, 2], [1, 2], [1, 4], [5, 4], [5, 2], [7, 2], [7, 6], [4, 6]],
+      [[0, 7], [2, 7], [2, 5], [0, 5], [0, 4], [5, 4], [5, 2], [7, 2], [7, 6], [4, 6]],
     ],
     waves: [
       { groups: [{ type: 'footman', count: 16, interval: 0.48 }, { type: 'lancer', count: 10, interval: 0.46, delay: 0.9 }] },
@@ -5682,9 +5704,13 @@ const LEVELS = [
     featuredPiece: 'queen',
     startingGold: 435,
     startingLives: 10,
-    description: 'The final stronghold of the Glacial Rift! Two symmetrical frozen islands divide the enemy march — crown them with Queens, a King, and Frost Obelisks to break the Warlord vanguard.',
+    description: 'The final stronghold of the Glacial Rift! Twin northern rifts flank two symmetrical frozen monolith islands before converging south — crown the center with Queens, a King, and Frost Obelisks.',
     waypoints: [
-      [0, 3], [0, 0], [3, 0], [3, 3], [4, 3], [4, 0], [7, 0], [7, 4], [5, 4], [5, 7], [2, 7], [2, 5], [0, 5], [0, 7],
+      [0, 0], [2, 0], [2, 3], [0, 3], [0, 5], [6, 5], [6, 7], [1, 7],
+    ],
+    paths: [
+      [[0, 0], [2, 0], [2, 3], [0, 3], [0, 5], [6, 5], [6, 7], [1, 7]],
+      [[7, 0], [5, 0], [5, 3], [7, 3], [7, 5], [6, 5], [6, 7], [1, 7]],
     ],
     waves: [
       { groups: [{ type: 'lancer', count: 24, interval: 0.32 }, { type: 'footman', count: 20, interval: 0.36, delay: 0.8 }] },
@@ -5768,11 +5794,15 @@ const LEVELS = [
     subtitle: 'Blighted Cloister',
     unlocksPiece: null,
     featuredPiece: 'bishop',
-    startingGold: 515,
+    startingGold: 535,
     startingLives: 10,
-    description: 'Blighted Clerics march in tight healing phalanxes alongside armored Bastions. Piercing Bishops and heavy Rook bursts are vital to outpace their dark mending.',
+    description: 'Blighted Clerics surge from dual western rifts in a pincer cloister assault. Piercing Bishops and heavy Rook bursts at the central merge are vital to outpace their dark mending.',
     waypoints: [
-      [0, 1], [3, 1], [3, 0], [6, 0], [6, 3], [2, 3], [2, 5], [7, 5], [7, 7], [1, 7], [1, 4], [0, 4],
+      [0, 0], [3, 0], [3, 3], [5, 3], [5, 1], [7, 1], [7, 5], [4, 5], [4, 7], [7, 7],
+    ],
+    paths: [
+      [[0, 0], [3, 0], [3, 3], [5, 3], [5, 1], [7, 1], [7, 5], [4, 5], [4, 7], [7, 7]],
+      [[0, 7], [2, 7], [2, 5], [0, 5], [0, 3], [5, 3], [5, 1], [7, 1], [7, 5], [4, 5], [4, 7], [7, 7]],
     ],
     waves: [
       { groups: [{ type: 'footman', count: 20, interval: 0.42 }, { type: 'cleric', count: 2, interval: 1.35, delay: 0.9 }] },
@@ -5830,9 +5860,13 @@ const LEVELS = [
     featuredPiece: 'obelisk',
     startingGold: 565,
     startingLives: 10,
-    description: 'Staggered battlements weave across every rank of the board. Only complete synergy between Frost Obelisks, Bishops, Rooks, Knights, Queens, and the King can halt the Dread March.',
+    description: 'Twin northern rifts pour down staggered volcanic battlements before fusing into a blazing southern gauntlet. Complete synergy between Frost Obelisks, Bishops, Rooks, Queens, and the King is vital.',
     waypoints: [
-      [0, 0], [3, 0], [3, 2], [6, 2], [6, 0], [7, 0], [7, 4], [4, 4], [4, 6], [7, 6], [7, 7], [1, 7], [1, 3], [0, 3],
+      [0, 0], [2, 0], [2, 2], [0, 2], [0, 4], [6, 4], [6, 6], [2, 6], [2, 7], [0, 7],
+    ],
+    paths: [
+      [[0, 0], [2, 0], [2, 2], [0, 2], [0, 4], [6, 4], [6, 6], [2, 6], [2, 7], [0, 7]],
+      [[7, 0], [5, 0], [5, 2], [7, 2], [7, 4], [6, 4], [6, 6], [2, 6], [2, 7], [0, 7]],
     ],
     waves: [
       { groups: [{ type: 'footman', count: 22, interval: 0.38 }, { type: 'lancer', count: 14, interval: 0.36, delay: 0.8 }] },
@@ -5861,9 +5895,14 @@ const LEVELS = [
     featuredPiece: 'king',
     startingGold: 610,
     startingLives: 10,
-    description: 'The final battle for the Royal Board! Four sweeping siege ranks stand between the Crimson Warlord armada and your Citadel Gate. Marshal every promoted piece for checkmate!',
+    description: 'The final battle for the Royal Board! Three Obsidian Rifts shatter the northern horizon, pouring the Crimson Warlord armada down three fronts toward your Citadel Gate. Marshal every promoted piece for checkmate!',
     waypoints: [
-      [0, 0], [7, 0], [7, 2], [1, 2], [1, 4], [6, 4], [6, 6], [0, 6], [0, 7], [7, 7],
+      [0, 0], [2, 0], [2, 2], [0, 2], [0, 4], [6, 4], [6, 6], [0, 6], [0, 7],
+    ],
+    paths: [
+      [[0, 0], [2, 0], [2, 2], [0, 2], [0, 4], [6, 4], [6, 6], [0, 6], [0, 7]],
+      [[4, 0], [4, 2], [2, 2], [0, 2], [0, 4], [6, 4], [6, 6], [0, 6], [0, 7]],
+      [[7, 0], [7, 2], [5, 2], [5, 4], [6, 4], [6, 6], [0, 6], [0, 7]],
     ],
     waves: [
       { groups: [{ type: 'footman', count: 24, interval: 0.34 }, { type: 'lancer', count: 16, interval: 0.34, delay: 0.8 }] },
@@ -6036,8 +6075,23 @@ function generateRandomBoardWaypoints() {
   return applyBoardSymmetry(tpl, Math.floor(Math.random() * 4), Math.random() < 0.5);
 }
 
+const QUICKMATCH_DUAL_RIFT_TEMPLATES = [
+  [
+    [[0, 1], [3, 1], [3, 3], [1, 3], [1, 5], [6, 5], [6, 7], [3, 7]],
+    [[7, 0], [5, 0], [5, 3], [1, 3], [1, 5], [6, 5], [6, 7], [3, 7]],
+  ],
+  [
+    [[0, 0], [3, 0], [3, 2], [1, 2], [1, 4], [5, 4], [5, 2], [7, 2], [7, 6], [4, 6]],
+    [[0, 7], [2, 7], [2, 5], [0, 5], [0, 4], [5, 4], [5, 2], [7, 2], [7, 6], [4, 6]],
+  ],
+  [
+    [[0, 0], [2, 0], [2, 3], [0, 3], [0, 5], [6, 5], [6, 7], [1, 7]],
+    [[7, 0], [5, 0], [5, 3], [7, 3], [7, 5], [6, 5], [6, 7], [1, 7]],
+  ],
+];
+
 /**
- * Generate a complete procedural Quick Match level with a random 8x8 path,
+ * Generate a complete procedural Quick Match level with a random 8x8 path (single or dual-rift),
  * random battlefield background (1..18), cohesive biome/weather, and 8 escalating waves.
  */
 function generateQuickMatchLevel(lastBgId = null) {
@@ -6051,8 +6105,27 @@ function generateQuickMatchLevel(lastBgId = null) {
   const ch = getChapterForLevel(refLevel.id);
   const titles = QUICKMATCH_ARENA_TITLES[chapter] || QUICKMATCH_ARENA_TITLES[1];
   const arenaName = titles[Math.floor(Math.random() * titles.length)];
-  const waypoints = generateRandomBoardWaypoints();
-  const pathLength = expandWaypoints(waypoints).length;
+
+  const useDualRift = Math.random() < 0.35;
+  let waypoints;
+  let paths = null;
+  let pathLength;
+  if (useDualRift) {
+    const tpl =
+      QUICKMATCH_DUAL_RIFT_TEMPLATES[
+        Math.floor(Math.random() * QUICKMATCH_DUAL_RIFT_TEMPLATES.length)
+      ];
+    const rot = Math.floor(Math.random() * 4);
+    const flipX = Math.random() < 0.5;
+    paths = tpl.map((wp) => applyBoardSymmetry(wp, rot, flipX));
+    waypoints = paths[0];
+    const uniqueTiles = new Set();
+    for (const p of paths) for (const [c, r] of expandWaypoints(p)) uniqueTiles.add(`${c},${r}`);
+    pathLength = uniqueTiles.size;
+  } else {
+    waypoints = generateRandomBoardWaypoints();
+    pathLength = expandWaypoints(waypoints).length;
+  }
 
   // Mild wave flavor variation so each skirmish has its own tactical tempo
   const rushBias = Math.random() < 0.5;
@@ -6065,13 +6138,16 @@ function generateQuickMatchLevel(lastBgId = null) {
     chapter,
     weather: refLevel.weather,
     name: arenaName,
-    subtitle: `Quick Match • ${ch.name}`,
+    subtitle: `Quick Match • ${ch.name}${useDualRift ? ' • Dual Rifts' : ''}`,
     unlocksPiece: null,
     featuredPiece: null,
-    startingGold: 340,
+    startingGold: useDualRift ? 360 : 340,
     startingLives: 10,
-    description: `Procedurally charted ${pathLength}-tile battlefield in ${ch.name}. Every royal defender is unlocked — adapt your formation to the random lanes!`,
+    description: useDualRift
+      ? `Dual-Rift ${pathLength}-tile skirmish in ${ch.name}! Defend both portals and anchor the convergence trench.`
+      : `Procedurally charted ${pathLength}-tile battlefield in ${ch.name}. Every royal defender is unlocked — adapt your formation to the random lanes!`,
     waypoints,
+    ...(paths ? { paths } : {}),
     waves: [
       { groups: [{ type: 'footman', count: 16, interval: 0.48 }, { type: 'lancer', count: rushBias ? 10 : 7, interval: 0.44, delay: 0.8 }] },
       { groups: [{ type: 'bastion', count: 4, interval: 1.45 }, { type: 'footman', count: 14, interval: 0.44, delay: 0.8 }, { type: 'lancer', count: 8, interval: 0.42, delay: 0.9 }] },
@@ -10799,7 +10875,9 @@ class GameEngine {
 
     this.level = null;
     this.difficulty = 'novice';
+    this.paths = [];
     this.pathTiles = [];
+    this.gateTile = [4, 4];
     this.pathSet = new Set();
 
     // Game economy & state
@@ -10954,8 +11032,15 @@ class GameEngine {
     const normDiff = normalizeDifficulty(difficulty);
     this.difficulty = normDiff;
     const diff = DIFFICULTY_PRESETS[normDiff] || DIFFICULTY_PRESETS.novice;
-    this.pathTiles = expandWaypoints(level.waypoints);
-    this.pathSet = new Set(this.pathTiles.map(([c, r]) => `${c},${r}`));
+    this.paths = getLevelPaths(level);
+    this.pathTiles = this.paths[0] || [];
+    this.gateTile = this.pathTiles[this.pathTiles.length - 1] || [4, 4];
+    this.pathSet = new Set();
+    for (const path of this.paths) {
+      for (const [c, r] of path) {
+        this.pathSet.add(`${c},${r}`);
+      }
+    }
 
     this.gold = Math.round(level.startingGold * diff.goldMult);
     this.lives = level.startingLives;
@@ -11254,16 +11339,23 @@ class GameEngine {
     this.autoStartTimer = 0;
 
     const waveDef = this.level.waves[this.waveIndex];
+    const numPaths = Math.max(1, this.paths.length);
     let cursorTime = 0.2;
     let hasBoss = false;
 
-    for (const group of waveDef.groups) {
+    for (let gIdx = 0; gIdx < waveDef.groups.length; gIdx++) {
+      const group = waveDef.groups[gIdx];
       if (group.delay) cursorTime += group.delay;
       if (group.type === 'warlord') hasBoss = true;
       for (let i = 0; i < group.count; i++) {
+        const spawnIndex =
+          typeof group.spawnIndex === 'number'
+            ? ((group.spawnIndex % numPaths) + numPaths) % numPaths
+            : (gIdx + i) % numPaths;
         this.spawnQueue.push({
           time: cursorTime,
           type: group.type,
+          spawnIndex,
         });
         cursorTime += group.interval;
       }
@@ -11277,6 +11369,12 @@ class GameEngine {
       const namedBoss = CHAPTER_BOSS_BY_LEVEL[this.level.id];
       this._emitBanner(
         namedBoss ? `${namedBoss.name} Approaches!` : 'Crimson Warlord Approaches!'
+      );
+    } else if (this.waveIndex === 0 && numPaths > 1) {
+      this._emitBanner(
+        numPaths >= 3
+          ? `${numPaths} Obsidian Rifts Active — Defend Every Front!`
+          : 'Dual Obsidian Rifts Active — Defend Both Fronts!'
       );
     }
     this._emitHud();
@@ -11509,9 +11607,9 @@ class GameEngine {
     sound.playAttack('diagonal_beam');
     this._triggerShake(0.24, 4.0);
 
-    // Draw sweeping piercing royal lance-rays along major straight segments of the enemy path
-    const pts = this.pathTiles;
-    if (pts.length >= 2) {
+    // Draw sweeping piercing royal lance-rays along major straight segments of every enemy path
+    for (const pts of this.paths) {
+      if (pts.length < 2) continue;
       const step = Math.max(1, Math.floor((pts.length - 1) / 4));
       for (let i = 0; i < pts.length - 1; i += step) {
         const j = Math.min(pts.length - 1, i + step);
@@ -11609,7 +11707,7 @@ class GameEngine {
       }
       while (this.spawnQueue.length > 0 && this.spawnQueue[0].time <= 0) {
         const next = this.spawnQueue.shift();
-        this._spawnEnemy(next.type);
+        this._spawnEnemy(next.type, null, next.spawnIndex || 0);
       }
     }
 
@@ -11674,7 +11772,8 @@ class GameEngine {
         }
       }
 
-      // Move along waypoints & advance true walk/gallop animation proportional to actual speed
+      // Move along this enemy's assigned Rift path & advance walk/gallop animation proportional to speed
+      const path = this.paths[e.pathIndex] || this.pathTiles;
       const slowResist = e.isBoss ? 0.55 : 1.0;
       const pinSlow = pinActive ? (e.isBoss ? 0.45 : 0.75) : 0;
       const effSlow = Math.max(e.slowAmount * slowResist, pinSlow);
@@ -11688,8 +11787,8 @@ class GameEngine {
       e.animTime += dt * (moveSpeed / Math.max(0.45, e.speed));
 
       let remaining = stepDist;
-      while (remaining > 0 && e.tileIdx < this.pathTiles.length - 1) {
-        const [tx, ty] = this.pathTiles[e.tileIdx + 1];
+      while (remaining > 0 && e.tileIdx < path.length - 1) {
+        const [tx, ty] = path[e.tileIdx + 1];
         const targetX = tx + 0.5;
         const targetY = ty + 0.5;
         const dx = targetX - e.x;
@@ -11719,21 +11818,22 @@ class GameEngine {
           remaining = 0;
         }
       }
-      e.pathProgress = e.tileIdx + 1 - Math.hypot(
-        this.pathTiles[Math.min(e.tileIdx + 1, this.pathTiles.length - 1)][0] + 0.5 - e.x,
-        this.pathTiles[Math.min(e.tileIdx + 1, this.pathTiles.length - 1)][1] + 0.5 - e.y
-      );
+      // Rank pathProgress by remaining tiles to the Citadel Gate so 'First' targets the closest threat across all Rifts!
+      const nextStepIdx = Math.min(e.tileIdx + 1, path.length - 1);
+      const distToNext = Math.hypot(path[nextStepIdx][0] + 0.5 - e.x, path[nextStepIdx][1] + 0.5 - e.y);
+      const remainingTilesToGate = Math.max(0, path.length - 1 - e.tileIdx - 1 + distToNext);
+      e.pathProgress = 100 - remainingTilesToGate;
 
       // Reached Citadel Gate
-      if (e.tileIdx >= this.pathTiles.length - 1) {
+      if (e.tileIdx >= path.length - 1) {
         // Castling Royal Aegis repels up to 2 breaches during its 10s shield window!
         const castling = this.activeTactics.castling;
         if (castling && castling.remaining > 0 && castling.shieldsLeft > 0) {
           castling.shieldsLeft -= 1;
           const pushIdx = Math.max(0, e.tileIdx - 2);
           e.tileIdx = pushIdx;
-          e.x = this.pathTiles[pushIdx][0] + 0.5;
-          e.y = this.pathTiles[pushIdx][1] + 0.5;
+          e.x = path[pushIdx][0] + 0.5;
+          e.y = path[pushIdx][1] + 0.5;
           e.pinFreezeTimer = Math.max(e.pinFreezeTimer || 0, 1.4);
           this._spawnRing(e.x, e.y, 1.35, '#78d4ff', 0.52);
           this._spawnFloatText(e.x, e.y - 0.35, 'AEGIS REPELLED!', '#8ae2ff');
@@ -11881,7 +11981,7 @@ class GameEngine {
     }
   }
 
-  _spawnEnemy(typeId, customPos = null) {
+  _spawnEnemy(typeId, customPos = null, spawnIndex = 0) {
     const cfg = createEnemyConfig(
       typeId,
       this.level.id,
@@ -11889,10 +11989,16 @@ class GameEngine {
       this.level.waves.length,
       this.difficulty
     );
-    const [sx, sy] = this.pathTiles[0];
-    const nextIdx = Math.min(this.pathTiles.length - 1, (customPos ? customPos.tileIdx : 0) + 1);
-    const initDx = this.pathTiles[nextIdx][0] - (customPos ? Math.floor(customPos.x) : sx);
-    const initDy = this.pathTiles[nextIdx][1] - (customPos ? Math.floor(customPos.y) : sy);
+    const numPaths = Math.max(1, this.paths.length);
+    const pathIndex =
+      customPos && typeof customPos.pathIndex === 'number'
+        ? ((customPos.pathIndex % numPaths) + numPaths) % numPaths
+        : ((spawnIndex % numPaths) + numPaths) % numPaths;
+    const path = this.paths[pathIndex] || this.pathTiles;
+    const [sx, sy] = path[0];
+    const nextIdx = Math.min(path.length - 1, (customPos ? customPos.tileIdx : 0) + 1);
+    const initDx = path[nextIdx][0] - (customPos ? Math.floor(customPos.x) : sx);
+    const initDy = path[nextIdx][1] - (customPos ? Math.floor(customPos.y) : sy);
     const initScreenDx = initDx - initDy;
     const initScreenDy = initDx + initDy;
 
@@ -11900,11 +12006,12 @@ class GameEngine {
       ...cfg,
       id: this.nextEntityId++,
       typeId,
+      pathIndex,
       hp: cfg.maxHp,
       x: customPos ? customPos.x : sx + 0.5,
       y: customPos ? customPos.y : sy + 0.5,
       tileIdx: customPos ? customPos.tileIdx : 0,
-      pathProgress: customPos ? customPos.pathProgress : 0,
+      pathProgress: customPos ? customPos.pathProgress : 100 - (path.length - 1),
       facingX: initScreenDx < 0 ? -1 : 1,
       facingBack: initScreenDy < 0,
       animTime: Math.random() * 1.6,
@@ -12196,6 +12303,7 @@ class GameEngine {
           x: enemy.x + (Math.random() - 0.5) * 0.3,
           y: enemy.y + (Math.random() - 0.5) * 0.3,
           tileIdx: enemy.tileIdx,
+          pathIndex: enemy.pathIndex,
           pathProgress: enemy.pathProgress,
         });
       }
@@ -12583,58 +12691,74 @@ class GameEngine {
 
   _drawRoadRibbonAndRift(ctx) {
     const theme = this._getBoardTheme();
-    // 1. Realm-themed directional path ribbon flush inside the recessed road trench
+    const paths = this.paths.length > 0 ? this.paths : [this.pathTiles];
+
+    // 1. Realm-themed directional path ribbons flush inside every recessed road trench
     ctx.save();
-    ctx.beginPath();
-    for (let i = 0; i < this.pathTiles.length; i++) {
-      const [c, r] = this.pathTiles[i];
-      const p = this.boardToScreen(c + 0.5, r + 0.5, 0.01);
-      if (i === 0) ctx.moveTo(p.x, p.y);
-      else ctx.lineTo(p.x, p.y);
-    }
-    ctx.strokeStyle = theme.ribbonBase;
-    ctx.lineWidth = Math.max(2.5, this.tileW * 0.11);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.stroke();
-
-    // Animated marching dashes flowing down the isometric trench
     const dashLen = this.tileW * 0.16;
-    ctx.setLineDash([dashLen, dashLen * 1.6]);
-    ctx.lineDashOffset = -this.time * this.tileW * 0.55;
-    ctx.strokeStyle = theme.ribbonDash;
-    ctx.lineWidth = Math.max(1.5, this.tileW * 0.048);
-    ctx.stroke();
+
+    for (const path of paths) {
+      if (!path || path.length < 2) continue;
+      ctx.beginPath();
+      for (let i = 0; i < path.length; i++) {
+        const [c, r] = path[i];
+        const p = this.boardToScreen(c + 0.5, r + 0.5, 0.01);
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.setLineDash([]);
+      ctx.strokeStyle = theme.ribbonBase;
+      ctx.lineWidth = Math.max(2.5, this.tileW * 0.11);
+      ctx.stroke();
+
+      // Animated marching dashes flowing down the isometric trench
+      ctx.setLineDash([dashLen, dashLen * 1.6]);
+      ctx.lineDashOffset = -this.time * this.tileW * 0.55;
+      ctx.strokeStyle = theme.ribbonDash;
+      ctx.lineWidth = Math.max(1.5, this.tileW * 0.048);
+      ctx.stroke();
+    }
     ctx.restore();
 
-    // 2. Elliptical glowing Rift Spawn Portal lying flat on the start diamond
-    const [sc, sr] = this.pathTiles[0];
-    const sp = this.boardToScreen(sc + 0.5, sr + 0.5, 0.02);
-    const pulse = 0.88 + 0.12 * Math.sin(this.time * 4.2);
-    const rx = this.tileW * 0.34 * pulse;
-    const ry = rx * this.isoRatio;
+    // 2. Elliptical glowing Rift Spawn Portal(s) lying flat on every start diamond
+    const drawnSpawns = new Set();
+    for (let pIdx = 0; pIdx < paths.length; pIdx++) {
+      const path = paths[pIdx];
+      if (!path || path.length === 0) continue;
+      const [sc, sr] = path[0];
+      const key = `${sc},${sr}`;
+      if (drawnSpawns.has(key)) continue;
+      drawnSpawns.add(key);
 
-    ctx.save();
-    ctx.translate(sp.x, sp.y);
-    ctx.scale(1, this.isoRatio);
-    const riftGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, rx);
-    riftGrad.addColorStop(0, theme.riftColors[0]);
-    riftGrad.addColorStop(0.45, theme.riftColors[1]);
-    riftGrad.addColorStop(1, theme.riftColors[2]);
-    ctx.fillStyle = riftGrad;
-    ctx.beginPath();
-    ctx.arc(0, 0, rx, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+      const sp = this.boardToScreen(sc + 0.5, sr + 0.5, 0.02);
+      const pulse = 0.88 + 0.12 * Math.sin(this.time * 4.2 + pIdx * 1.7);
+      const rx = this.tileW * 0.34 * pulse;
+      const ry = rx * this.isoRatio;
 
-    // Subtle swirling inner portal ring
-    ctx.save();
-    ctx.strokeStyle = theme.riftRing;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.ellipse(sp.x, sp.y, rx * 0.55, ry * 0.55, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
+      ctx.save();
+      ctx.translate(sp.x, sp.y);
+      ctx.scale(1, this.isoRatio);
+      const riftGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, rx);
+      riftGrad.addColorStop(0, theme.riftColors[0]);
+      riftGrad.addColorStop(0.45, theme.riftColors[1]);
+      riftGrad.addColorStop(1, theme.riftColors[2]);
+      ctx.fillStyle = riftGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Subtle swirling inner portal ring
+      ctx.save();
+      ctx.strokeStyle = theme.riftRing;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(sp.x, sp.y, rx * 0.55, ry * 0.55, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   _drawPatternOverlay(ctx) {
@@ -15587,7 +15711,9 @@ class TowerDeChessApp {
 
     const pieceId = lvl.unlocksPiece || lvl.featuredPiece || 'pawn';
     const piece = PIECE_REGISTRY[pieceId];
-    this.el.briefKicker.textContent = `CHAPTER ${ch.roman} • LEVEL ${lvl.id} • ${lvl.subtitle.toUpperCase()}`;
+    const riftCount = getLevelPaths(lvl).length;
+    const riftTag = riftCount > 1 ? ` • ${riftCount} RIFT SPAWNS` : '';
+    this.el.briefKicker.textContent = `CHAPTER ${ch.roman} • LEVEL ${lvl.id} • ${lvl.subtitle.toUpperCase()}${riftTag}`;
     this.el.briefTitle.textContent = lvl.name;
 
     // On levels that unlock a new Royal Tactic without unlocking a chess piece (Lv 8, 11, 14, 17), spotlight the tactic!

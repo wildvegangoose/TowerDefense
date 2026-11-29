@@ -15,7 +15,13 @@ import {
 import { adService, REWARDED_AD_BONUS_CHARGES } from './ads.js';
 import { sound } from './audio.js';
 import { CutscenePlayer } from './cutscene.js';
-import { LEVELS, CHAPTERS, getChapterForLevel, generateQuickMatchLevel } from './data/levels.js';
+import {
+  LEVELS,
+  CHAPTERS,
+  getChapterForLevel,
+  getLevelPaths,
+  generateQuickMatchLevel,
+} from './data/levels.js';
 import {
   PIECE_REGISTRY,
   PIECE_ORDER,
@@ -1839,7 +1845,9 @@ class TowerDeChessApp {
 
     const pieceId = lvl.unlocksPiece || lvl.featuredPiece || 'pawn';
     const piece = PIECE_REGISTRY[pieceId];
-    this.el.briefKicker.textContent = `CHAPTER ${ch.roman} • LEVEL ${lvl.id} • ${lvl.subtitle.toUpperCase()}`;
+    const riftCount = getLevelPaths(lvl).length;
+    const riftTag = riftCount > 1 ? ` • ${riftCount} RIFT SPAWNS` : '';
+    this.el.briefKicker.textContent = `CHAPTER ${ch.roman} • LEVEL ${lvl.id} • ${lvl.subtitle.toUpperCase()}${riftTag}`;
     this.el.briefTitle.textContent = lvl.name;
 
     // On levels that unlock a new Royal Tactic without unlocking a chess piece (Lv 8, 11, 14, 17), spotlight the tactic!

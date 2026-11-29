@@ -2,7 +2,7 @@
  * Core 60fps Canvas Simulation & Tabletop Renderer for TowerDeChess.
  */
 
-import { BOARD_SIZE, expandWaypoints } from '../data/levels.js';
+import { BOARD_SIZE, expandWaypoints, getLevelPaths } from '../data/levels.js';
 import {
   PIECE_REGISTRY,
   getPieceStats,
@@ -101,7 +101,9 @@ export class GameEngine {
 
     this.level = null;
     this.difficulty = 'novice';
+    this.paths = [];
     this.pathTiles = [];
+    this.gateTile = [4, 4];
     this.pathSet = new Set();
 
     // Game economy & state
@@ -256,8 +258,15 @@ export class GameEngine {
     const normDiff = normalizeDifficulty(difficulty);
     this.difficulty = normDiff;
     const diff = DIFFICULTY_PRESETS[normDiff] || DIFFICULTY_PRESETS.novice;
-    this.pathTiles = expandWaypoints(level.waypoints);
-    this.pathSet = new Set(this.pathTiles.map(([c, r]) => `${c},${r}`));
+    this.paths = getLevelPaths(level);
+    this.pathTiles = this.paths[0] || [];
+    this.gateTile = this.pathTiles[this.pathTiles.length - 1] || [4, 4];
+    this.pathSet = new Set();
+    for (const path of this.paths) {
+      for (const [c, r] of path) {
+        this.pathSet.add(`${c},${r}`);
+      }
+    }
 
     this.gold = Math.round(level.startingGold * diff.goldMult);
     this.lives = level.startingLives;
@@ -556,16 +565,23 @@ export class GameEngine {
     this.autoStartTimer = 0;
 
     const waveDef = this.level.waves[this.waveIndex];
+    const numPaths = Math.max(1, this.paths.length);
     let cursorTime = 0.2;
     let hasBoss = false;
 
-    for (const group of waveDef.groups) {
+    for (let gIdx = 0; gIdx < waveDef.groups.length; gIdx++) {
+      const group = waveDef.groups[gIdx];
       if (group.delay) cursorTime += group.delay;
       if (group.type === 'warlord') hasBoss = true;
       for (let i = 0; i < group.count; i++) {
+        const spawnIndex =
+          typeof group.spawnIndex === 'number'
+            ? ((group.spawnIndex % numPaths) + numPaths) % numPaths
+            : (gIdx + i) % numPaths;
         this.spawnQueue.push({
           time: cursorTime,
           type: group.type,
+          spawnIndex,
         });
         cursorTime += group.interval;
       }
@@ -579,6 +595,12 @@ export class GameEngine {
       const namedBoss = CHAPTER_BOSS_BY_LEVEL[this.level.id];
       this._emitBanner(
         namedBoss ? `${namedBoss.name} Approaches!` : 'Crimson Warlord Approaches!'
+      );
+    } else if (this.waveIndex === 0 && numPaths > 1) {
+      this._emitBanner(
+        numPaths >= 3
+          ? `${numPaths} Obsidian Rifts Active — Defend Every Front!`
+          : 'Dual Obsidian Rifts Active — Defend Both Fronts!'
       );
     }
     this._emitHud();
@@ -811,9 +833,9 @@ export class GameEngine {
     sound.playAttack('diagonal_beam');
     this._triggerShake(0.24, 4.0);
 
-    // Draw sweeping piercing royal lance-rays along major straight segments of the enemy path
-    const pts = this.pathTiles;
-    if (pts.length >= 2) {
+    // Draw sweeping piercing royal lance-rays along major straight segments of every enemy path
+    for (const pts of this.paths) {
+      if (pts.length < 2) continue;
       const step = Math.max(1, Math.floor((pts.length - 1) / 4));
       for (let i = 0; i < pts.length - 1; i += step) {
         const j = Math.min(pts.length - 1, i + step);
@@ -911,7 +933,7 @@ export class GameEngine {
       }
       while (this.spawnQueue.length > 0 && this.spawnQueue[0].time <= 0) {
         const next = this.spawnQueue.shift();
-        this._spawnEnemy(next.type);
+        this._spawnEnemy(next.type, null, next.spawnIndex || 0);
       }
     }
 
@@ -976,7 +998,8 @@ export class GameEngine {
         }
       }
 
-      // Move along waypoints & advance true walk/gallop animation proportional to actual speed
+      // Move along this enemy's assigned Rift path & advance walk/gallop animation proportional to speed
+      const path = this.paths[e.pathIndex] || this.pathTiles;
       const slowResist = e.isBoss ? 0.55 : 1.0;
       const pinSlow = pinActive ? (e.isBoss ? 0.45 : 0.75) : 0;
       const effSlow = Math.max(e.slowAmount * slowResist, pinSlow);
@@ -990,8 +1013,8 @@ export class GameEngine {
       e.animTime += dt * (moveSpeed / Math.max(0.45, e.speed));
 
       let remaining = stepDist;
-      while (remaining > 0 && e.tileIdx < this.pathTiles.length - 1) {
-        const [tx, ty] = this.pathTiles[e.tileIdx + 1];
+      while (remaining > 0 && e.tileIdx < path.length - 1) {
+        const [tx, ty] = path[e.tileIdx + 1];
         const targetX = tx + 0.5;
         const targetY = ty + 0.5;
         const dx = targetX - e.x;
@@ -1021,21 +1044,22 @@ export class GameEngine {
           remaining = 0;
         }
       }
-      e.pathProgress = e.tileIdx + 1 - Math.hypot(
-        this.pathTiles[Math.min(e.tileIdx + 1, this.pathTiles.length - 1)][0] + 0.5 - e.x,
-        this.pathTiles[Math.min(e.tileIdx + 1, this.pathTiles.length - 1)][1] + 0.5 - e.y
-      );
+      // Rank pathProgress by remaining tiles to the Citadel Gate so 'First' targets the closest threat across all Rifts!
+      const nextStepIdx = Math.min(e.tileIdx + 1, path.length - 1);
+      const distToNext = Math.hypot(path[nextStepIdx][0] + 0.5 - e.x, path[nextStepIdx][1] + 0.5 - e.y);
+      const remainingTilesToGate = Math.max(0, path.length - 1 - e.tileIdx - 1 + distToNext);
+      e.pathProgress = 100 - remainingTilesToGate;
 
       // Reached Citadel Gate
-      if (e.tileIdx >= this.pathTiles.length - 1) {
+      if (e.tileIdx >= path.length - 1) {
         // Castling Royal Aegis repels up to 2 breaches during its 10s shield window!
         const castling = this.activeTactics.castling;
         if (castling && castling.remaining > 0 && castling.shieldsLeft > 0) {
           castling.shieldsLeft -= 1;
           const pushIdx = Math.max(0, e.tileIdx - 2);
           e.tileIdx = pushIdx;
-          e.x = this.pathTiles[pushIdx][0] + 0.5;
-          e.y = this.pathTiles[pushIdx][1] + 0.5;
+          e.x = path[pushIdx][0] + 0.5;
+          e.y = path[pushIdx][1] + 0.5;
           e.pinFreezeTimer = Math.max(e.pinFreezeTimer || 0, 1.4);
           this._spawnRing(e.x, e.y, 1.35, '#78d4ff', 0.52);
           this._spawnFloatText(e.x, e.y - 0.35, 'AEGIS REPELLED!', '#8ae2ff');
@@ -1183,7 +1207,7 @@ export class GameEngine {
     }
   }
 
-  _spawnEnemy(typeId, customPos = null) {
+  _spawnEnemy(typeId, customPos = null, spawnIndex = 0) {
     const cfg = createEnemyConfig(
       typeId,
       this.level.id,
@@ -1191,10 +1215,16 @@ export class GameEngine {
       this.level.waves.length,
       this.difficulty
     );
-    const [sx, sy] = this.pathTiles[0];
-    const nextIdx = Math.min(this.pathTiles.length - 1, (customPos ? customPos.tileIdx : 0) + 1);
-    const initDx = this.pathTiles[nextIdx][0] - (customPos ? Math.floor(customPos.x) : sx);
-    const initDy = this.pathTiles[nextIdx][1] - (customPos ? Math.floor(customPos.y) : sy);
+    const numPaths = Math.max(1, this.paths.length);
+    const pathIndex =
+      customPos && typeof customPos.pathIndex === 'number'
+        ? ((customPos.pathIndex % numPaths) + numPaths) % numPaths
+        : ((spawnIndex % numPaths) + numPaths) % numPaths;
+    const path = this.paths[pathIndex] || this.pathTiles;
+    const [sx, sy] = path[0];
+    const nextIdx = Math.min(path.length - 1, (customPos ? customPos.tileIdx : 0) + 1);
+    const initDx = path[nextIdx][0] - (customPos ? Math.floor(customPos.x) : sx);
+    const initDy = path[nextIdx][1] - (customPos ? Math.floor(customPos.y) : sy);
     const initScreenDx = initDx - initDy;
     const initScreenDy = initDx + initDy;
 
@@ -1202,11 +1232,12 @@ export class GameEngine {
       ...cfg,
       id: this.nextEntityId++,
       typeId,
+      pathIndex,
       hp: cfg.maxHp,
       x: customPos ? customPos.x : sx + 0.5,
       y: customPos ? customPos.y : sy + 0.5,
       tileIdx: customPos ? customPos.tileIdx : 0,
-      pathProgress: customPos ? customPos.pathProgress : 0,
+      pathProgress: customPos ? customPos.pathProgress : 100 - (path.length - 1),
       facingX: initScreenDx < 0 ? -1 : 1,
       facingBack: initScreenDy < 0,
       animTime: Math.random() * 1.6,
@@ -1498,6 +1529,7 @@ export class GameEngine {
           x: enemy.x + (Math.random() - 0.5) * 0.3,
           y: enemy.y + (Math.random() - 0.5) * 0.3,
           tileIdx: enemy.tileIdx,
+          pathIndex: enemy.pathIndex,
           pathProgress: enemy.pathProgress,
         });
       }
@@ -1885,58 +1917,74 @@ export class GameEngine {
 
   _drawRoadRibbonAndRift(ctx) {
     const theme = this._getBoardTheme();
-    // 1. Realm-themed directional path ribbon flush inside the recessed road trench
+    const paths = this.paths.length > 0 ? this.paths : [this.pathTiles];
+
+    // 1. Realm-themed directional path ribbons flush inside every recessed road trench
     ctx.save();
-    ctx.beginPath();
-    for (let i = 0; i < this.pathTiles.length; i++) {
-      const [c, r] = this.pathTiles[i];
-      const p = this.boardToScreen(c + 0.5, r + 0.5, 0.01);
-      if (i === 0) ctx.moveTo(p.x, p.y);
-      else ctx.lineTo(p.x, p.y);
-    }
-    ctx.strokeStyle = theme.ribbonBase;
-    ctx.lineWidth = Math.max(2.5, this.tileW * 0.11);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.stroke();
-
-    // Animated marching dashes flowing down the isometric trench
     const dashLen = this.tileW * 0.16;
-    ctx.setLineDash([dashLen, dashLen * 1.6]);
-    ctx.lineDashOffset = -this.time * this.tileW * 0.55;
-    ctx.strokeStyle = theme.ribbonDash;
-    ctx.lineWidth = Math.max(1.5, this.tileW * 0.048);
-    ctx.stroke();
+
+    for (const path of paths) {
+      if (!path || path.length < 2) continue;
+      ctx.beginPath();
+      for (let i = 0; i < path.length; i++) {
+        const [c, r] = path[i];
+        const p = this.boardToScreen(c + 0.5, r + 0.5, 0.01);
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.setLineDash([]);
+      ctx.strokeStyle = theme.ribbonBase;
+      ctx.lineWidth = Math.max(2.5, this.tileW * 0.11);
+      ctx.stroke();
+
+      // Animated marching dashes flowing down the isometric trench
+      ctx.setLineDash([dashLen, dashLen * 1.6]);
+      ctx.lineDashOffset = -this.time * this.tileW * 0.55;
+      ctx.strokeStyle = theme.ribbonDash;
+      ctx.lineWidth = Math.max(1.5, this.tileW * 0.048);
+      ctx.stroke();
+    }
     ctx.restore();
 
-    // 2. Elliptical glowing Rift Spawn Portal lying flat on the start diamond
-    const [sc, sr] = this.pathTiles[0];
-    const sp = this.boardToScreen(sc + 0.5, sr + 0.5, 0.02);
-    const pulse = 0.88 + 0.12 * Math.sin(this.time * 4.2);
-    const rx = this.tileW * 0.34 * pulse;
-    const ry = rx * this.isoRatio;
+    // 2. Elliptical glowing Rift Spawn Portal(s) lying flat on every start diamond
+    const drawnSpawns = new Set();
+    for (let pIdx = 0; pIdx < paths.length; pIdx++) {
+      const path = paths[pIdx];
+      if (!path || path.length === 0) continue;
+      const [sc, sr] = path[0];
+      const key = `${sc},${sr}`;
+      if (drawnSpawns.has(key)) continue;
+      drawnSpawns.add(key);
 
-    ctx.save();
-    ctx.translate(sp.x, sp.y);
-    ctx.scale(1, this.isoRatio);
-    const riftGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, rx);
-    riftGrad.addColorStop(0, theme.riftColors[0]);
-    riftGrad.addColorStop(0.45, theme.riftColors[1]);
-    riftGrad.addColorStop(1, theme.riftColors[2]);
-    ctx.fillStyle = riftGrad;
-    ctx.beginPath();
-    ctx.arc(0, 0, rx, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+      const sp = this.boardToScreen(sc + 0.5, sr + 0.5, 0.02);
+      const pulse = 0.88 + 0.12 * Math.sin(this.time * 4.2 + pIdx * 1.7);
+      const rx = this.tileW * 0.34 * pulse;
+      const ry = rx * this.isoRatio;
 
-    // Subtle swirling inner portal ring
-    ctx.save();
-    ctx.strokeStyle = theme.riftRing;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.ellipse(sp.x, sp.y, rx * 0.55, ry * 0.55, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
+      ctx.save();
+      ctx.translate(sp.x, sp.y);
+      ctx.scale(1, this.isoRatio);
+      const riftGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, rx);
+      riftGrad.addColorStop(0, theme.riftColors[0]);
+      riftGrad.addColorStop(0.45, theme.riftColors[1]);
+      riftGrad.addColorStop(1, theme.riftColors[2]);
+      ctx.fillStyle = riftGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Subtle swirling inner portal ring
+      ctx.save();
+      ctx.strokeStyle = theme.riftRing;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(sp.x, sp.y, rx * 0.55, ry * 0.55, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   _drawPatternOverlay(ctx) {
