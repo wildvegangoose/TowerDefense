@@ -352,7 +352,42 @@ class TowerDeChessApp {
     });
   }
 
+  _syncViewportHeight() {
+    const h = Math.round(window.visualViewport?.height || window.innerHeight || 0);
+    if (h > 0) {
+      document.documentElement.style.setProperty('--app-height', `${h}px`);
+    }
+    if (window.scrollY !== 0 || window.scrollX !== 0) {
+      window.scrollTo(0, 0);
+    }
+    if (this.el?.screenGame?.classList.contains('active')) {
+      this.engine?.resize();
+      if (this.weatherEnabled) this.weather?.resize();
+    }
+  }
+
+  _setupViewportSync() {
+    this._syncViewportHeight();
+    let rafPending = false;
+    const scheduleSync = () => {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(() => {
+        rafPending = false;
+        this._syncViewportHeight();
+      });
+    };
+    window.addEventListener('resize', scheduleSync, { passive: true });
+    window.addEventListener('orientationchange', () => {
+      scheduleSync();
+      setTimeout(scheduleSync, 220);
+    });
+    window.visualViewport?.addEventListener('resize', scheduleSync, { passive: true });
+    window.visualViewport?.addEventListener('scroll', scheduleSync, { passive: true });
+  }
+
   async _init() {
+    this._setupViewportSync();
     this._setupHistoryNavigation();
     adService.init();
     this._studioIntroDone = this._playStudioIntro();
@@ -1862,6 +1897,7 @@ class TowerDeChessApp {
     this.el.screenHome.classList.remove('active');
     this.el.screenGame.classList.remove('active');
     this.el.screenCampaign.classList.add('active');
+    this._syncViewportHeight();
     this._renderCampaign(true);
     this._syncHistoryGuard();
   }
@@ -1872,12 +1908,15 @@ class TowerDeChessApp {
     this.weather?.stop();
     this._pendingBriefLevel = null;
     this._pausedBySettings = false;
+    this._pausedByEnemyIntel = false;
     this.el.modalBriefing.classList.add('hidden');
     this.el.modalResult.classList.add('hidden');
     this.el.modalSettings?.classList.add('hidden');
+    this.el.modalEnemyIntel?.classList.add('hidden');
     this.el.screenGame.classList.remove('active');
     this.el.screenCampaign.classList.remove('active');
     this.el.screenHome.classList.add('active');
+    this._syncViewportHeight();
     this._renderCampaign(false);
     this._syncHistoryGuard();
   }
@@ -1901,6 +1940,8 @@ class TowerDeChessApp {
     this._clearProgressionTimers();
     this.pendingProgression = null;
     this._pendingBriefLevel = null;
+    this._pausedByEnemyIntel = false;
+    this._lastWavePreviewSig = '';
     this.currentLevel = lvl;
     if (!lvl.isQuickMatch) {
       this.selectedMapLevelId = lvl.id;
@@ -1919,9 +1960,11 @@ class TowerDeChessApp {
 
     this.el.modalBriefing.classList.add('hidden');
     this.el.modalQuickmatch?.classList.add('hidden');
+    this.el.modalEnemyIntel?.classList.add('hidden');
     this.el.screenHome.classList.remove('active');
     this.el.screenCampaign.classList.remove('active');
     this.el.screenGame.classList.add('active');
+    this._syncViewportHeight();
 
     const diffPreset = DIFFICULTY_PRESETS[normalizeDifficulty(this.difficulty)] || DIFFICULTY_PRESETS.novice;
     if (lvl.isQuickMatch) {
@@ -1940,8 +1983,7 @@ class TowerDeChessApp {
       this.weather?.stop();
     }
     requestAnimationFrame(() => {
-      this.engine.resize();
-      if (this.weatherEnabled) this.weather?.resize();
+      this._syncViewportHeight();
     });
     this._syncHistoryGuard();
   }
@@ -1951,12 +1993,15 @@ class TowerDeChessApp {
     this.weather?.stop();
     this._pendingBriefLevel = null;
     this._pausedBySettings = false;
+    this._pausedByEnemyIntel = false;
     this.el.modalBriefing.classList.add('hidden');
     this.el.modalResult.classList.add('hidden');
     this.el.modalSettings?.classList.add('hidden');
+    this.el.modalEnemyIntel?.classList.add('hidden');
     this.el.screenGame.classList.remove('active');
     this.el.screenHome.classList.remove('active');
     this.el.screenCampaign.classList.add('active');
+    this._syncViewportHeight();
     this._renderCampaign(Boolean(this.justUnlockedLevelId || this.pendingProgression));
     this._syncHistoryGuard();
   }

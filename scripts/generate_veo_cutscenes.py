@@ -236,7 +236,13 @@ def has_audio_stream(video_path: Path) -> bool:
     return bool(res.stdout.strip())
 
 
-def stitch_cutscene(shot_paths: list[Path], out_path: Path, crossfade: float = 0.6) -> None:
+def stitch_cutscene(
+    shot_paths: list[Path],
+    out_path: Path,
+    crossfade: float = 0.6,
+    export_height: int = 480,
+    crf: int = 27,
+) -> None:
     ffmpeg = shutil.which("ffmpeg")
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -247,32 +253,38 @@ def stitch_cutscene(shot_paths: list[Path], out_path: Path, crossfade: float = 0
         )
         return
 
-    # Single-shot cutscene: re-encode cleanly with web-streaming faststart + mobile-friendly CRF
+    scale_filter = f"scale=-2:{export_height}:flags=lanczos," if export_height and export_height > 0 else ""
+
+    # Single-shot cutscene: re-encode cleanly with mobile-optimized 480p faststart + compact CRF
     if len(shot_paths) == 1:
         cmd = [
             ffmpeg,
             "-y",
             "-i",
             str(shot_paths[0]),
+            "-vf",
+            f"{scale_filter}fps=24,format=yuv420p",
             "-c:v",
             "libx264",
             "-profile:v",
             "main",
+            "-preset",
+            "slow",
             "-pix_fmt",
             "yuv420p",
             "-crf",
-            "22",
+            str(crf),
             "-movflags",
             "+faststart",
             "-c:a",
             "aac",
             "-b:a",
-            "128k",
+            "96k",
             str(out_path),
         ]
         subprocess.run(cmd, check=True)
         size_mb = out_path.stat().st_size / (1024 * 1024)
-        print(f"  => Exported web cutscene: {out_path.relative_to(REPO_ROOT)} ({size_mb:.2f} MB)")
+        print(f"  => Exported {export_height or 'native'}p cutscene: {out_path.relative_to(REPO_ROOT)} ({size_mb:.2f} MB)")
         return
 
     # Multi-shot cutscene: smooth video xfade + audio acrossfade chain
@@ -284,9 +296,11 @@ def stitch_cutscene(shot_paths: list[Path], out_path: Path, crossfade: float = 0
         inputs.extend(["-i", str(p)])
 
     filter_parts: list[str] = []
-    # Normalize timestamps & fps to 24fps before xfade
+    # Normalize scale, fps (24fps) & timestamps before xfade
     for idx in range(len(shot_paths)):
-        filter_parts.append(f"[{idx}:v]fps=24,format=yuv420p,setpts=PTS-STARTPTS[v{idx}]")
+        filter_parts.append(
+            f"[{idx}:v]{scale_filter}fps=24,format=yuv420p,setpts=PTS-STARTPTS[v{idx}]"
+        )
         if all_have_audio:
             filter_parts.append(f"[{idx}:a]asetpts=PTS-STARTPTS[a{idx}]")
 
@@ -321,7 +335,7 @@ def stitch_cutscene(shot_paths: list[Path], out_path: Path, crossfade: float = 0
         f"[{prev_v}]",
     ]
     if all_have_audio:
-        cmd.extend(["-map", f"[{prev_a}]", "-c:a", "aac", "-b:a", "128k"])
+        cmd.extend(["-map", f"[{prev_a}]", "-c:a", "aac", "-b:a", "96k"])
     else:
         cmd.append("-an")
 
@@ -331,10 +345,12 @@ def stitch_cutscene(shot_paths: list[Path], out_path: Path, crossfade: float = 0
             "libx264",
             "-profile:v",
             "main",
+            "-preset",
+            "slow",
             "-pix_fmt",
             "yuv420p",
             "-crf",
-            "22",
+            str(crf),
             "-movflags",
             "+faststart",
             str(out_path),
@@ -343,7 +359,10 @@ def stitch_cutscene(shot_paths: list[Path], out_path: Path, crossfade: float = 0
 
     subprocess.run(cmd, check=True)
     size_mb = out_path.stat().st_size / (1024 * 1024)
-    print(f"  => Stitched {len(shot_paths)} shots -> {out_path.relative_to(REPO_ROOT)} ({size_mb:.2f} MB)")
+    print(
+        f"  => Stitched {len(shot_paths)} shots ({export_height or 'native'}p) -> "
+        f"{out_path.relative_to(REPO_ROOT)} ({size_mb:.2f} MB)"
+    )
 
 
 def parse_args() -> argparse.Namespace:
@@ -388,7 +407,19 @@ def parse_args() -> argparse.Namespace:
         "--resolution",
         choices=["720p", "1080p"],
         default="720p",
-        help="Output video resolution (default: 720p; 1080p requires 8s duration)",
+        help="Veo source generation resolution (default: 720p; 1080p requires 8s duration)",
+    )
+    parser.add_argument(
+        "--export-height",
+        type=int,
+        default=480,
+        help="Final stitched MP4 height in px (default: 480 for ~2 MB mobile bundle size; 0 keeps native resolution)",
+    )
+    parser.add_argument(
+        "--crf",
+        type=int,
+        default=27,
+        help="x264 CRF quality for final stitched MP4 (default: 27; lower = larger/higher bitrate)",
     )
     parser.add_argument(
         "--duration",
@@ -506,7 +537,13 @@ def main() -> None:
 
         if not args.skip_stitch and not args.shot:
             final_out = REPO_ROOT / cs["output_file"]
-            stitch_cutscene(shot_files, final_out, crossfade=float(cs.get("crossfade_seconds", 0.6)))
+            stitch_cutscene(
+                shot_files,
+                final_out,
+                crossfade=float(cs.get("crossfade_seconds", 0.6)),
+                export_height=args.export_height,
+                crf=args.crf,
+            )
 
     print("\nDone.")
 
