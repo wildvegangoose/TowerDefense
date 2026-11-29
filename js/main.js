@@ -2221,11 +2221,13 @@ class TowerDeChessApp {
       : '—';
 
     if (this.el.btnRepairTower) {
-      this.el.btnRepairTower.classList.toggle('hidden', !isDamaged);
-      this.el.inspectorActions?.classList.toggle('has-repair', isDamaged);
+      this.el.btnRepairTower.classList.toggle('is-full-hp', !isDamaged);
       if (isDamaged) {
         this.el.btnRepairTower.disabled = state.gold < repairCost;
         this.el.btnRepairTower.textContent = `🛠 Repair (${repairCost}g)`;
+      } else {
+        this.el.btnRepairTower.disabled = true;
+        this.el.btnRepairTower.textContent = '✓ Full HP';
       }
     }
 

@@ -2476,11 +2476,19 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.inspector-identity > div {
+  min-width: 0;
+  flex: 1;
 }
 
 .insp-sprite {
   width: 44px;
   height: 44px;
+  flex-shrink: 0;
   object-fit: contain;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
 }
@@ -2489,14 +2497,19 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .insp-title-row strong {
   font-family: var(--font-display);
   font-size: 0.96rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tier-badge {
+  flex-shrink: 0;
   font-size: 0.68rem;
   font-weight: 800;
   padding: 2px 7px;
@@ -2504,11 +2517,16 @@ body {
   background: rgba(223, 169, 68, 0.22);
   color: var(--gold-bright);
   border: 1px solid rgba(223, 169, 68, 0.4);
+  white-space: nowrap;
 }
 
 .insp-pattern {
+  display: block;
   font-size: 0.75rem;
   color: var(--text-parchment);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .inspector-health {
@@ -2538,12 +2556,15 @@ body {
   font-weight: 800;
   letter-spacing: 0.09em;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .insp-hp-val {
   font-size: 0.76rem;
   font-weight: 700;
   color: #8ee5ad;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .inspector-health.is-warn .insp-hp-val {
@@ -2604,11 +2625,21 @@ body {
   font-size: 0.84rem;
   color: var(--text-ivory);
   margin-top: 1px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .insp-upgrade-desc {
   margin: 0;
   font-size: 0.76rem;
+  line-height: 1.35;
+  height: calc(0.76rem * 1.35 * 2);
+  min-height: calc(0.76rem * 1.35 * 2);
+  max-height: calc(0.76rem * 1.35 * 2);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   color: var(--text-parchment);
 }
 
@@ -2619,12 +2650,23 @@ body {
 
 .inspector-actions {
   display: grid;
-  grid-template-columns: 1.3fr 1fr 0.85fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 36px 36px;
   gap: 6px;
 }
 
-.inspector-actions.has-repair {
-  grid-template-columns: repeat(2, 1fr);
+.inspector-actions .btn {
+  height: 36px;
+  min-height: 36px;
+  max-height: 36px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
 }
 
 .btn-repair {
@@ -2642,6 +2684,14 @@ body {
 .btn-repair:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.btn-repair.is-full-hp {
+  opacity: 0.62;
+  background: linear-gradient(180deg, rgba(42, 66, 52, 0.72) 0%, rgba(25, 39, 31, 0.86) 100%);
+  border-color: rgba(134, 214, 164, 0.28);
+  color: #a4d2b6;
+  box-shadow: none;
 }
 
 /* ==================== MODALS ==================== */
