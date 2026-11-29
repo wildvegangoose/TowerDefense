@@ -55,9 +55,10 @@ DEFAULT_KEYFRAME_BASE_URL = "https://raw.githubusercontent.com/wildvegangoose/To
 TERMINAL_STATUSES = {"completed", "failed", "cancelled", "expired"}
 # Match the Prologue cinematic's measured loudness so every cutscene plays at the same level
 LOUDNORM_FILTER = "loudnorm=I=-16:TP=-1.5:LRA=11"
-# Generated shots carry fine film grain that balloons file size: cap the bitrate so ~30s cutscenes
-# land near 7 MB (the whole set stays well inside Google Play's 200 MB download limit)
-DEFAULT_VIDEO_MAXRATE = "1800k"
+# Generated shots carry fine film grain that balloons file size: downscale to 480p and cap bitrate
+# so ~30s cutscenes land near 2.2-2.9 MB (~50 MB total for all 19 cutscenes in the Android AAB)
+DEFAULT_VIDEO_MAXRATE = "900k"
+DEFAULT_EXPORT_HEIGHT = 480
 
 _print_lock = threading.Lock()
 _abort = threading.Event()
@@ -268,8 +269,8 @@ def generate_shot(
     return out_path, cost
 
 
-def finalize_web_encode(src: Path, dst: Path, maxrate: str) -> None:
-    """Bitrate-capped H.264 + loudness-normalized AAC, faststart for streaming playback."""
+def finalize_web_encode(src: Path, dst: Path, maxrate: str, export_height: int = DEFAULT_EXPORT_HEIGHT) -> None:
+    """Mobile-optimized 480p bitrate-capped H.264 + loudness-normalized AAC, faststart for streaming playback."""
     bufsize = f"{int(maxrate.rstrip('kK')) * 2}k" if maxrate.lower().endswith("k") else maxrate
     has_audio = bool(
         subprocess.run(
@@ -278,13 +279,15 @@ def finalize_web_encode(src: Path, dst: Path, maxrate: str) -> None:
         ).stdout.strip()
     )
     audio_args = (
-        ["-map", "0:a:0", "-af", LOUDNORM_FILTER, "-ar", "48000", "-c:a", "aac", "-b:a", "128k"] if has_audio else ["-an"]
+        ["-map", "0:a:0", "-af", LOUDNORM_FILTER, "-ar", "48000", "-c:a", "aac", "-b:a", "96k"] if has_audio else ["-an"]
     )
+    vf_args = ["-vf", f"scale=-2:{export_height}:flags=lanczos,fps=24,format=yuv420p"] if export_height > 0 else []
     subprocess.run(
         [
             "ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-map", "0:v:0",
+            *vf_args,
             "-c:v", "libx264", "-profile:v", "main", "-pix_fmt", "yuv420p", "-preset", "slow",
-            "-crf", "23", "-maxrate", maxrate, "-bufsize", bufsize,
+            "-crf", "27", "-maxrate", maxrate, "-bufsize", bufsize,
             *audio_args, "-movflags", "+faststart", str(dst),
         ],
         check=True,
