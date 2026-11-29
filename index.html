@@ -244,6 +244,16 @@
               <button id="btn-close-inspector" class="icon-btn icon-btn-sm" type="button" aria-label="Close Inspector">&#10005;</button>
             </div>
 
+            <div class="inspector-health" id="insp-health-block">
+              <div class="insp-hp-row">
+                <span class="insp-hp-label">FORTITUDE</span>
+                <strong id="insp-hp" class="insp-hp-val">145 / 145 HP</strong>
+              </div>
+              <div class="insp-hp-track">
+                <div id="insp-hp-fill" class="insp-hp-fill" style="width: 100%"></div>
+              </div>
+            </div>
+
             <div class="inspector-stats">
               <div class="insp-stat"><span>DMG</span><strong id="insp-dmg">18</strong></div>
               <div class="insp-stat"><span>RATE</span><strong id="insp-rate">1.25/s</strong></div>
@@ -253,7 +263,8 @@
 
             <p id="insp-upgrade-desc" class="insp-upgrade-desc"></p>
 
-            <div class="inspector-actions">
+            <div id="inspector-actions" class="inspector-actions">
+              <button id="btn-repair-tower" class="btn btn-repair btn-sm hidden" type="button">Repair</button>
               <button id="btn-upgrade-tower" class="btn btn-gold btn-sm" type="button">Promote</button>
               <button id="btn-target-mode" class="btn btn-secondary btn-sm" type="button">Target: First</button>
               <button id="btn-sell-tower" class="btn btn-danger btn-sm" type="button">Sell</button>

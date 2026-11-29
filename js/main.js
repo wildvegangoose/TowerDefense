@@ -23,6 +23,8 @@ import {
   FUTURE_BLUEPRINTS,
   getPieceStats,
   getUpgradeInfo,
+  getTowerRepairCost,
+  getTowerSellRefund,
   getUnlockedPiecesForLevel,
 } from './data/pieces.js';
 import {
@@ -177,12 +179,17 @@ class TowerDeChessApp {
       inspName: document.getElementById('insp-name'),
       inspTier: document.getElementById('insp-tier'),
       inspPattern: document.getElementById('insp-pattern'),
+      inspHealthBlock: document.getElementById('insp-health-block'),
+      inspHp: document.getElementById('insp-hp'),
+      inspHpFill: document.getElementById('insp-hp-fill'),
       inspDmg: document.getElementById('insp-dmg'),
       inspRate: document.getElementById('insp-rate'),
       inspKills: document.getElementById('insp-kills'),
       inspAura: document.getElementById('insp-aura'),
       inspUpgradeDesc: document.getElementById('insp-upgrade-desc'),
+      inspectorActions: document.getElementById('inspector-actions'),
       btnCloseInspector: document.getElementById('btn-close-inspector'),
+      btnRepairTower: document.getElementById('btn-repair-tower'),
       btnUpgradeTower: document.getElementById('btn-upgrade-tower'),
       btnTargetMode: document.getElementById('btn-target-mode'),
       btnSellTower: document.getElementById('btn-sell-tower'),
@@ -579,6 +586,7 @@ class TowerDeChessApp {
 
     // Inspector Buttons
     this.el.btnCloseInspector.addEventListener('click', () => this.engine?.clearSelection());
+    this.el.btnRepairTower?.addEventListener('click', () => this.engine?.repairSelectedTower());
     this.el.btnUpgradeTower.addEventListener('click', () => this.engine?.upgradeSelectedTower());
     this.el.btnTargetMode.addEventListener('click', () => this.engine?.cycleSelectedTargetMode());
     this.el.btnSellTower.addEventListener('click', () => this.engine?.sellSelectedTower());
@@ -2159,7 +2167,12 @@ class TowerDeChessApp {
     const nextUpg = getUpgradeInfo(tower.pieceId, tower.tier);
     const effDmg = Math.round(stats.damage * tower.buffDamageMult);
     const effRate = (stats.fireRate * tower.buffRateMult).toFixed(2);
-    const refund = Math.round(tower.invested * 0.75);
+    const refund = getTowerSellRefund(tower);
+    const maxHp = tower.maxHp || stats.maxHp || 150;
+    const curHp = Math.max(0, Math.round(tower.hp ?? maxHp));
+    const hpPct = Math.max(0, Math.min(100, (curHp / maxHp) * 100));
+    const isDamaged = curHp < maxHp;
+    const repairCost = getTowerRepairCost(tower);
 
     const rankBadges = { 1: '▲ Rank I', 2: '▲▲ Rank II', 3: '♛ Rank III' };
     this.el.inspSprite.src = getSpriteUrl(stats.sprite);
@@ -2167,6 +2180,21 @@ class TowerDeChessApp {
     this.el.inspName.textContent = stats.displayName;
     this.el.inspTier.textContent = rankBadges[tower.tier] || `Rank ${tower.tier}`;
     this.el.inspPattern.textContent = stats.patternLabel;
+
+    if (this.el.inspHp) {
+      this.el.inspHp.textContent = isDamaged
+        ? `${curHp} / ${maxHp} HP (Damaged)`
+        : `${curHp} / ${maxHp} HP`;
+    }
+    if (this.el.inspHpFill) {
+      this.el.inspHpFill.style.width = `${hpPct.toFixed(1)}%`;
+    }
+    if (this.el.inspHealthBlock) {
+      this.el.inspHealthBlock.classList.toggle('is-damaged', isDamaged);
+      this.el.inspHealthBlock.classList.toggle('is-warn', isDamaged && hpPct > 32 && hpPct <= 60);
+      this.el.inspHealthBlock.classList.toggle('is-crit', isDamaged && hpPct <= 32);
+    }
+
     this.el.inspDmg.textContent = tower.buffedByKing ? `${effDmg} ↑` : `${effDmg}`;
     this.el.inspRate.textContent = `${effRate}/s`;
     this.el.inspKills.textContent = `${tower.kills}`;
@@ -2176,13 +2204,31 @@ class TowerDeChessApp {
       ? 'Royal'
       : '—';
 
+    if (this.el.btnRepairTower) {
+      this.el.btnRepairTower.classList.toggle('hidden', !isDamaged);
+      this.el.inspectorActions?.classList.toggle('has-repair', isDamaged);
+      if (isDamaged) {
+        this.el.btnRepairTower.disabled = state.gold < repairCost;
+        this.el.btnRepairTower.textContent = `🛠 Repair (${repairCost}g)`;
+      }
+    }
+
+    this.el.inspUpgradeDesc.classList.toggle('is-repair-locked', isDamaged && Boolean(nextUpg));
     if (nextUpg) {
       const nextIcon = tower.tier === 2 ? '♛' : '▲▲';
-      this.el.inspUpgradeDesc.textContent = `Promote → ${nextUpg.name}: ${nextUpg.desc}`;
-      this.el.btnUpgradeTower.disabled = state.gold < nextUpg.cost;
-      this.el.btnUpgradeTower.textContent = `${nextIcon} Promote (${nextUpg.cost}g)`;
+      if (isDamaged) {
+        this.el.inspUpgradeDesc.textContent = `Damaged! Repair to full HP (${repairCost}g) before promoting to ${nextUpg.name}.`;
+        this.el.btnUpgradeTower.disabled = true;
+        this.el.btnUpgradeTower.textContent = 'Repair to Promote';
+      } else {
+        this.el.inspUpgradeDesc.textContent = `Promote → ${nextUpg.name}: ${nextUpg.desc}`;
+        this.el.btnUpgradeTower.disabled = state.gold < nextUpg.cost;
+        this.el.btnUpgradeTower.textContent = `${nextIcon} Promote (${nextUpg.cost}g)`;
+      }
     } else {
-      this.el.inspUpgradeDesc.textContent = 'Maximum Promotion reached — Royal Masterpiece!';
+      this.el.inspUpgradeDesc.textContent = isDamaged
+        ? `Maximum Rank — Repair (${repairCost}g) to restore full stone fortitude.`
+        : 'Maximum Promotion reached — Royal Masterpiece!';
       this.el.btnUpgradeTower.disabled = true;
       this.el.btnUpgradeTower.textContent = '♛ Max Rank';
     }
@@ -2517,7 +2563,7 @@ class TowerDeChessApp {
               <div class="codex-item-info">
                 <h4>
                   ${p.name}
-                  <span class="codex-badge ${isMythic ? 'mythic' : ''}">Lv.${p.unlockLevel} • ${p.cost}g</span>
+                  <span class="codex-badge ${isMythic ? 'mythic' : ''}">Lv.${p.unlockLevel} • ${p.cost}g • ${p.maxHp} HP</span>
                 </h4>
                 <p class="codex-item-pattern">${p.patternLabel}</p>
                 <p class="codex-item-tip">${p.tacticalTip}</p>
@@ -2675,5 +2721,5 @@ class TowerDeChessApp {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  new TowerDeChessApp();
+  window.__towerDeChessApp = new TowerDeChessApp();
 });

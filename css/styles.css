@@ -2234,6 +2234,26 @@ body {
   flex-shrink: 0;
 }
 
+.tactical-dock .wave-panel {
+  order: 0;
+}
+
+.tactical-dock #tower-inspector {
+  order: 1;
+}
+
+.tactical-dock #build-hint-bar {
+  order: 2;
+}
+
+.tactical-dock #piece-roster-section {
+  order: 3;
+}
+
+.tactical-dock.inspecting #build-hint-bar {
+  display: none;
+}
+
 .wave-panel {
   display: flex;
   align-items: center;
@@ -2489,6 +2509,72 @@ body {
   color: var(--text-parchment);
 }
 
+.inspector-health {
+  background: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.inspector-health.is-damaged {
+  border-color: rgba(232, 168, 66, 0.55);
+  background: linear-gradient(180deg, rgba(64, 34, 20, 0.72), rgba(32, 18, 12, 0.82));
+}
+
+.insp-hp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.insp-hp-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: var(--text-muted);
+}
+
+.insp-hp-val {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #8ee5ad;
+}
+
+.inspector-health.is-warn .insp-hp-val {
+  color: #f4c162;
+}
+
+.inspector-health.is-crit .insp-hp-val {
+  color: #ff8a78;
+}
+
+.insp-hp-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(12, 8, 5, 0.78);
+  border: 1px solid rgba(218, 178, 104, 0.24);
+  overflow: hidden;
+}
+
+.insp-hp-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3da86d, #68d696);
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.inspector-health.is-warn .insp-hp-fill {
+  background: linear-gradient(90deg, #c97f26, #f0b848);
+}
+
+.inspector-health.is-crit .insp-hp-fill {
+  background: linear-gradient(90deg, #b83228, #ef6654);
+}
+
 .inspector-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -2524,10 +2610,36 @@ body {
   color: var(--text-parchment);
 }
 
+.insp-upgrade-desc.is-repair-locked {
+  color: #f3c674;
+  font-weight: 600;
+}
+
 .inspector-actions {
   display: grid;
   grid-template-columns: 1.3fr 1fr 0.85fr;
   gap: 6px;
+}
+
+.inspector-actions.has-repair {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.btn-repair {
+  background: linear-gradient(180deg, #3e7c58 0%, #27533a 100%);
+  color: #f6efe0;
+  border: 1px solid rgba(134, 214, 164, 0.58);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(210, 255, 224, 0.22);
+}
+
+.btn-repair:hover:not(:disabled) {
+  background: linear-gradient(180deg, #4a9268 0%, #2f6647 100%);
+  border-color: rgba(164, 236, 190, 0.82);
+}
+
+.btn-repair:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* ==================== MODALS ==================== */

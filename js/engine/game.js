@@ -3,7 +3,13 @@
  */
 
 import { BOARD_SIZE, expandWaypoints } from '../data/levels.js';
-import { PIECE_REGISTRY, getPieceStats, getUpgradeInfo } from '../data/pieces.js';
+import {
+  PIECE_REGISTRY,
+  getPieceStats,
+  getUpgradeInfo,
+  getTowerRepairCost,
+  getTowerSellRefund,
+} from '../data/pieces.js';
 import {
   createEnemyConfig,
   DIFFICULTY_PRESETS,
@@ -383,7 +389,8 @@ export class GameEngine {
     // Auto-orient the newly placed defender toward the nearest road tile in its pattern
     let initAimX = 1;
     let initAimBack = false;
-    const initPattern = getPatternTiles(col, row, getPieceStats(pieceId, 1));
+    const initStats = getPieceStats(pieceId, 1);
+    const initPattern = getPatternTiles(col, row, initStats);
     const roadMatch = initPattern.find((t) => this.pathSet.has(`${t.col},${t.row}`));
     if (roadMatch) {
       const dx = roadMatch.col - col;
@@ -394,6 +401,7 @@ export class GameEngine {
       initAimBack = sDy < -0.05;
     }
 
+    const baseHp = initStats?.maxHp || 150;
     this.gold -= def.cost;
     const tower = {
       id: this.nextEntityId++,
@@ -401,6 +409,8 @@ export class GameEngine {
       col,
       row,
       tier: 1,
+      hp: baseHp,
+      maxHp: baseHp,
       invested: def.cost,
       cooldown: 0.15,
       targetMode: 'first',
@@ -409,6 +419,7 @@ export class GameEngine {
       placeAnim: 1.0,
       recoil: 0,
       attackAnim: 0,
+      hitFlash: 0,
       aimX: initAimX,
       aimBack: initAimBack,
       idlePhase: Math.random() * Math.PI * 2,
@@ -429,9 +440,43 @@ export class GameEngine {
     return true;
   }
 
+  repairSelectedTower() {
+    const tower = this.getSelectedTower();
+    if (!tower) return false;
+    return this.repairTower(tower);
+  }
+
+  repairTower(tower) {
+    if (!tower || !tower.maxHp || tower.hp >= tower.maxHp) return false;
+    const cost = getTowerRepairCost(tower);
+    if (cost <= 0) return false;
+    if (this.gold < cost) {
+      this._spawnFloatText(tower.col + 0.5, tower.row + 0.25, `Need ${cost}g`, '#e06c58');
+      return false;
+    }
+
+    const restored = Math.max(1, Math.round(tower.maxHp - tower.hp));
+    this.gold -= cost;
+    tower.hp = tower.maxHp;
+    tower.hitFlash = 0;
+    tower.placeAnim = 0.45;
+    sound.playPlace();
+    this._spawnRing(tower.col + 0.5, tower.row + 0.5, 0.85, '#6be09a', 0.42);
+    this._spawnDustBurst(tower.col + 0.5, tower.row + 0.5, '#9bf2bc', 10);
+    this._spawnFloatText(tower.col + 0.5, tower.row + 0.18, `+${restored} HP Repaired`, '#78e8a8');
+    this._emitHud();
+    return true;
+  }
+
   upgradeSelectedTower() {
     const tower = this.getSelectedTower();
     if (!tower) return false;
+    if (tower.maxHp && tower.hp < tower.maxHp) {
+      const stats = getPieceStats(tower.pieceId, tower.tier);
+      this._spawnFloatText(tower.col + 0.5, tower.row + 0.22, 'Repair First!', '#f0b848');
+      this._emitBanner(`Repair ${stats?.displayName || 'defender'} to full HP before promoting!`);
+      return false;
+    }
     const next = getUpgradeInfo(tower.pieceId, tower.tier);
     if (!next) return false;
     if (this.gold < next.cost) return false;
@@ -439,6 +484,11 @@ export class GameEngine {
     this.gold -= next.cost;
     tower.tier += 1;
     tower.invested += next.cost;
+    const nextStats = getPieceStats(tower.pieceId, tower.tier);
+    if (nextStats?.maxHp) {
+      tower.maxHp = nextStats.maxHp;
+      tower.hp = nextStats.maxHp;
+    }
     tower.placeAnim = 0.7;
     this._recomputeKingAuras();
     sound.playUpgrade(tower.tier);
@@ -463,7 +513,7 @@ export class GameEngine {
   sellSelectedTower() {
     const tower = this.getSelectedTower();
     if (!tower) return false;
-    const refund = Math.round(tower.invested * 0.75);
+    const refund = getTowerSellRefund(tower);
     this.gold += refund;
     this.towers = this.towers.filter((t) => t.id !== tower.id);
     this.selectedTowerId = null;
@@ -705,9 +755,18 @@ export class GameEngine {
       if (gained > 0) {
         this._spawnFloatText(gx, gy - 0.35, `+${gained} ♥ Castling`, '#78e8a8');
       }
+      // Also mend all damaged defenders by 30% of their max HP
+      for (const t of this.towers) {
+        if (t.maxHp && t.hp < t.maxHp) {
+          const heal = Math.max(10, Math.round(t.maxHp * 0.3));
+          t.hp = Math.min(t.maxHp, t.hp + heal);
+          this._spawnRing(t.col + 0.5, t.row + 0.5, 0.72, '#78e8a8', 0.42);
+          this._spawnFloatText(t.col + 0.5, t.row + 0.2, `+${heal} HP`, '#78e8a8');
+        }
+      }
       sound.playUpgrade();
       this._triggerShake(0.2, 2.8);
-      this._emitBanner('CASTLING! Citadel fortified & +30% Defender DMG (10s)');
+      this._emitBanner('CASTLING! Citadel & Towers fortified +30% DMG (10s)');
     } else if (tacticId === 'checkmate') {
       this.activeTactics.checkmate = { remaining: def.duration, duration: def.duration };
       const baseBlast = 110 + levelScale * 16;
@@ -894,6 +953,29 @@ export class GameEngine {
         }
       }
 
+      // Siege enemies (Bastion, Cleric, Warlord) strike nearby towers along their march!
+      if (e.attacksTowers && e.towerDamage > 0 && !(e.pinFreezeTimer > 0) && this.towers.length > 0) {
+        e.towerAttackTimer -= dt;
+        if (e.towerAttackTimer <= 0) {
+          let targetTower = null;
+          let bestDist = (e.towerAttackRange || 1.6) + 0.05;
+          for (const t of this.towers) {
+            if (t.hp <= 0) continue;
+            const d = Math.hypot(t.col + 0.5 - e.x, t.row + 0.5 - e.y);
+            if (d <= bestDist) {
+              bestDist = d;
+              targetTower = t;
+            }
+          }
+          if (targetTower) {
+            e.towerAttackTimer = e.towerAttackCooldown || 2.2;
+            this._damageTower(targetTower, e.towerDamage, e);
+          } else {
+            e.towerAttackTimer = 0.22;
+          }
+        }
+      }
+
       // Move along waypoints & advance true walk/gallop animation proportional to actual speed
       const slowResist = e.isBoss ? 0.55 : 1.0;
       const pinSlow = pinActive ? (e.isBoss ? 0.45 : 0.75) : 0;
@@ -985,6 +1067,7 @@ export class GameEngine {
       if (tower.placeAnim > 0) tower.placeAnim = Math.max(0, tower.placeAnim - dt * 3.8);
       if (tower.recoil > 0) tower.recoil = Math.max(0, tower.recoil - dt * 6.0);
       if (tower.attackAnim > 0) tower.attackAnim = Math.max(0, tower.attackAnim - dt * 2.45);
+      if (tower.hitFlash > 0) tower.hitFlash = Math.max(0, tower.hitFlash - dt * 4.5);
 
       const stats = getPieceStats(tower.pieceId, tower.tier);
       tower.cooldown -= dt;
@@ -1052,6 +1135,54 @@ export class GameEngine {
     }
   }
 
+  _damageTower(tower, rawDmg, attacker) {
+    if (!tower || tower.hp <= 0) return;
+    const tx = tower.col + 0.5;
+    const ty = tower.row + 0.5;
+    const dmg = Math.max(1, Math.round(rawDmg));
+    const color = attacker?.towerAttackColor || '#ff6e42';
+
+    tower.hp = Math.max(0, tower.hp - dmg);
+    tower.hitFlash = 1.0;
+
+    if (attacker) {
+      this.beams.push({
+        x1: attacker.x,
+        y1: attacker.y,
+        z1: 0.42,
+        x2: tx,
+        y2: ty,
+        z2: 0.52,
+        color,
+        glowColor: 'rgba(255, 92, 62, 0.48)',
+        width: attacker.isBoss ? 5.2 : 3.6,
+        life: 0.24,
+        maxLife: 0.24,
+      });
+    }
+    this._spawnDustBurst(tx, ty, color, attacker?.isBoss ? 10 : 6);
+    this._spawnFloatText(tx, ty - 0.28, `-${dmg}`, '#ff8570');
+    sound.playHit(false, false);
+
+    if (tower.hp <= 0) {
+      const stats = getPieceStats(tower.pieceId, tower.tier);
+      this.towers = this.towers.filter((t) => t.id !== tower.id);
+      if (this.selectedTowerId === tower.id) {
+        this.selectedTowerId = null;
+      }
+      this._recomputeKingAuras();
+      this._spawnRing(tx, ty, 1.1, '#ff5c42', 0.48);
+      this._spawnDustBurst(tx, ty, '#e87854', 16);
+      this._spawnFloatText(tx, ty - 0.15, `${stats?.displayName || 'Defender'} Fallen!`, '#ff6854');
+      this._emitBanner(`${stats?.displayName || 'Defender'} shattered by siege fire!`);
+      sound.playImpact('cannonball');
+      this._triggerShake(0.28, 4.8);
+      this._emitHud();
+    } else if (this.selectedTowerId === tower.id) {
+      this._emitHud();
+    }
+  }
+
   _spawnEnemy(typeId, customPos = null) {
     const cfg = createEnemyConfig(
       typeId,
@@ -1087,6 +1218,9 @@ export class GameEngine {
       sunderTimer: 0,
       staggerTimer: 0,
       healTimer: cfg.healCooldown || 0,
+      towerAttackTimer: cfg.attacksTowers
+        ? Math.min(0.85, (cfg.towerAttackCooldown || 2.2) * 0.45)
+        : 0,
       summonedMinions: false,
       matchupCueAt: -10,
       bobPhase: Math.random() * Math.PI * 2,
@@ -2013,6 +2147,9 @@ export class GameEngine {
 
       ctx.save();
       ctx.translate(pieceP.x, pieceP.y);
+      if (tower.hitFlash > 0.12) {
+        ctx.filter = `brightness(${1 + tower.hitFlash * 0.55}) saturate(${1 + tower.hitFlash * 0.9})`;
+      }
       if (flipX) ctx.scale(-1, 1);
       ctx.drawImage(
         sheet,
@@ -2025,11 +2162,16 @@ export class GameEngine {
         drawSize,
         drawSize
       );
+      ctx.filter = 'none';
       ctx.restore();
     } else {
       const sprite = SPRITES[stats.sprite];
       if (sprite) {
         const fallbackSize = this.tileW * 0.96 * recoilScale;
+        ctx.save();
+        if (tower.hitFlash > 0.12) {
+          ctx.filter = `brightness(${1 + tower.hitFlash * 0.55}) saturate(${1 + tower.hitFlash * 0.9})`;
+        }
         ctx.drawImage(
           sprite,
           pieceP.x - fallbackSize * 0.5,
@@ -2037,7 +2179,38 @@ export class GameEngine {
           fallbackSize,
           fallbackSize
         );
+        ctx.filter = 'none';
+        ctx.restore();
       }
+    }
+
+    // Tower Health Bar — subtle brass-framed bar at full HP, prominent amber/crimson bar when damaged or selected
+    if (tower.maxHp > 0) {
+      const hpRatio = Math.max(0, Math.min(1, tower.hp / tower.maxHp));
+      const isDamaged = tower.hp < tower.maxHp;
+      const isSelected = tower.id === this.selectedTowerId;
+      const barW = this.tileW * (isDamaged || isSelected ? 0.56 : 0.44);
+      const barH = Math.max(3, this.tileW * (isDamaged || isSelected ? 0.072 : 0.052));
+      const bx = pieceP.x - barW * 0.5;
+      const by = pieceP.y - drawSize * 0.86;
+
+      ctx.save();
+      ctx.globalAlpha = isDamaged || isSelected ? 0.96 : 0.62;
+      ctx.fillStyle = 'rgba(20, 13, 8, 0.88)';
+      ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
+      ctx.strokeStyle = isDamaged
+        ? hpRatio <= 0.35
+          ? 'rgba(240, 102, 82, 0.9)'
+          : 'rgba(223, 169, 68, 0.85)'
+        : 'rgba(218, 178, 104, 0.55)';
+      ctx.lineWidth = 0.85;
+      ctx.strokeRect(bx - 1, by - 1, barW + 2, barH + 2);
+
+      const fillColor =
+        hpRatio > 0.6 ? '#54c886' : hpRatio > 0.32 ? '#e8a842' : '#e25242';
+      ctx.fillStyle = fillColor;
+      ctx.fillRect(bx, by, barW * hpRatio, barH);
+      ctx.restore();
     }
 
     // Heraldic Military Rank Insignia Badge nestled at the front of the plinth

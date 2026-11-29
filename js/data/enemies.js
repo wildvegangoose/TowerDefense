@@ -10,43 +10,46 @@ export const DIFFICULTY_PRESETS = {
     id: 'novice',
     label: 'Novice',
     shortTag: '',
-    hpMult: 1.0,
-    speedMult: 1.0,
+    hpMult: 1.07,
+    speedMult: 1.02,
     goldMult: 1.0,
     rewardMult: 1.0,
-    lateWaveHpBoost: 0.0,
-    lateStageHpBoost: 0.0,
-    lateRewardTaper: 0.0,
-    armorBonus: 0.0,
-    desc: 'Balanced royal campaign economy & classic enemy strength.',
+    lateWaveHpBoost: 0.14,
+    lateStageHpBoost: 0.22,
+    lateRewardTaper: 0.06,
+    armorBonus: 0.02,
+    towerDmgMult: 0.78,
+    desc: 'Brisk tactical campaign: enemies scale up quickly and Siege foes assault nearby defenders.',
   },
   master: {
     id: 'master',
     label: 'Master',
     shortTag: 'MASTER',
-    hpMult: 1.1,
+    hpMult: 1.11,
     speedMult: 1.03,
     goldMult: 1.0,
-    rewardMult: 0.97,
-    lateWaveHpBoost: 0.14,
-    lateStageHpBoost: 0.24,
+    rewardMult: 0.98,
+    lateWaveHpBoost: 0.16,
+    lateStageHpBoost: 0.34,
     lateRewardTaper: 0.12,
-    armorBonus: 0.03,
-    desc: 'Tougher legions (+10% base HP surging up to +52% in late waves), brisker marches & leaner late-stage gold.',
+    armorBonus: 0.04,
+    towerDmgMult: 0.95,
+    desc: 'Hardened siege: tougher waves, relentless tower-breakers, fortified armor & leaner late-stage gold.',
   },
   grandmaster: {
     id: 'grandmaster',
     label: 'Grandmaster',
     shortTag: 'GRANDMASTER',
-    hpMult: 1.15,
+    hpMult: 1.14,
     speedMult: 1.04,
     goldMult: 1.0,
-    rewardMult: 0.94,
+    rewardMult: 0.96,
     lateWaveHpBoost: 0.16,
-    lateStageHpBoost: 0.64,
-    lateRewardTaper: 0.28,
+    lateStageHpBoost: 0.50,
+    lateRewardTaper: 0.20,
     armorBonus: 0.06,
-    desc: 'Demanding siege: sharp openings, massive endgame HP surges (up to 2.1×), fortified armor & tight late bounties.',
+    towerDmgMult: 1.12,
+    desc: 'Unforgiving royal siege: fierce tower assaults, massive endgame HP surges, fortified plate & tight bounties.',
   },
 };
 
@@ -122,7 +125,12 @@ export const ENEMY_TYPES = {
     reward: 22,
     livesCost: 2,
     scale: 1.08,
-    trait: 'Heavy armored siege golem (45% armor). Break its plate with Rooks or Bishop Sunder.',
+    attacksTowers: true,
+    towerAttackRange: 1.45,
+    towerDamage: 18,
+    towerAttackCooldown: 4.0,
+    towerAttackColor: '#ff6e42',
+    trait: 'Armored siege golem (45% armor) that batters adjacent towers as it marches. Repair battered pieces before promoting!',
     matchups: {
       rook: 1.35,
       bishop: 1.3,
@@ -130,6 +138,7 @@ export const ENEMY_TYPES = {
       pawn: 0.8,
     },
     strengths: [
+      { label: 'Tower-Breaker Siege', detail: 'Smashes adjacent towers' },
       { label: 'Heavy Iron Plate', detail: '45% Armor' },
       { label: 'Resists Knight', detail: '-25% DMG', pieceId: 'knight' },
       { label: 'Resists Pawn', detail: '-20% DMG', pieceId: 'pawn' },
@@ -152,7 +161,12 @@ export const ENEMY_TYPES = {
     healRadius: 1.85,
     healAmount: 36,
     healCooldown: 2.4,
-    trait: 'Pulses dark mending to heal nearby enemies every 2.4s.',
+    attacksTowers: true,
+    towerAttackRange: 1.65,
+    towerDamage: 8,
+    towerAttackCooldown: 6.0,
+    towerAttackColor: '#cf68f0',
+    trait: 'Pulses dark mending every 2.4s and hurls Rift hex bolts at nearby towers within 1.65 tiles.',
     matchups: {
       bishop: 1.35,
       queen: 1.3,
@@ -160,6 +174,7 @@ export const ENEMY_TYPES = {
       knight: 0.8,
     },
     strengths: [
+      { label: 'Rift Hex Bolts', detail: 'Strikes nearby towers' },
       { label: 'Dark Mending Aura', detail: '+36 HP / 2.4s' },
       { label: 'Resists Frost Obelisk', detail: '-28% DMG', pieceId: 'obelisk' },
       { label: 'Resists Knight', detail: '-20% DMG', pieceId: 'knight' },
@@ -181,7 +196,12 @@ export const ENEMY_TYPES = {
     scale: 1.26,
     isBoss: true,
     summonThreshold: 0.5,
-    trait: 'Dread Monarch Boss. Summons 4 Obsidian Footmen at 50% HP and resists slow by 45%.',
+    attacksTowers: true,
+    towerAttackRange: 1.75,
+    towerDamage: 30,
+    towerAttackCooldown: 3.6,
+    towerAttackColor: '#ff4838',
+    trait: 'Dread Monarch Boss. Cleaves nearby towers with Rift fire, summons 4 Footmen at 50% HP, and resists slow by 45%.',
     matchups: {
       king: 1.35,
       rook: 1.25,
@@ -190,6 +210,7 @@ export const ENEMY_TYPES = {
       pawn: 0.8,
     },
     strengths: [
+      { label: 'Sovereign Siege Cleave', detail: 'Heavy strikes on nearby towers' },
       { label: 'Sovereign Plate & Will', detail: '34% Armor • 45% Slow Resist' },
       { label: 'Rift Reinforcements', detail: 'Summons 4 at 50% HP' },
       { label: 'Resists Frost Obelisk & Pawn', detail: '-25% / -20%', pieceId: 'obelisk' },
@@ -240,12 +261,17 @@ export function createEnemyConfig(typeId, levelNum, waveIndex, totalWaves, diffi
   const rewardScale =
     (1 + Math.min(12, levelNum - 1) * 0.045) * (diff.rewardMult || 1.0) * lateBountyTaper;
 
+  // Scale siege damage against towers gradually across campaign stages & waves
+  const towerDmgScale =
+    (1 + Math.min(12, levelNum - 1) * 0.03 + waveProgress * 0.16) * (diff.towerDmgMult || 1.0);
+
   return {
     ...base,
     maxHp: Math.round(base.baseHp * levelHpScale * waveHpScale * diff.hpMult),
     speed: Number((base.speed * speedScale).toFixed(3)),
     armor: Math.min(0.72, base.armor + bonusArmor),
     reward: Math.max(4, Math.round(base.reward * rewardScale)),
+    towerDamage: base.towerDamage ? Math.max(5, Math.round(base.towerDamage * towerDmgScale)) : 0,
     healAmount: base.healAmount
       ? Math.round(
           base.healAmount *

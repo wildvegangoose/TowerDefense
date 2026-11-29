@@ -67,9 +67,9 @@ export const TACTICS = {
     cooldown: 12.0,
     accent: '#78d4ff',
     badge: '10s AEGIS',
-    shortDesc: '+3 Lives, Gate Shield & +30% DMG',
+    shortDesc: '+3 Lives, Mend Towers & +30% DMG',
     description:
-      'Restores +3 Citadel Lives (or +1 shield life above max), repels up to 2 gate breaches for 10s, and empowers all defenders by +30% damage.',
+      'Restores +3 Citadel Lives (or +1 shield life above max), mends all damaged towers by 30% HP, repels up to 2 gate breaches for 10s, and empowers defenders by +30% damage.',
     flavor: '"Tuck the sovereign behind fortress stone and counterattack from safety."',
   },
   checkmate: {

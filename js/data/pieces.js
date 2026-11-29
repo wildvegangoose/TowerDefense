@@ -28,6 +28,7 @@ export const PIECE_REGISTRY = {
     unlockLevel: 1,
     sprite: 'piece_pawn',
     cost: 40,
+    maxHp: 185,
     limit: null,
     pattern: 'pawn',
     maxRay: 1,
@@ -46,6 +47,7 @@ export const PIECE_REGISTRY = {
         tier: 2,
         name: 'Halberd Pawn',
         cost: 55,
+        maxHp: 270,
         damage: 32,
         fireRate: 1.45,
         diagonalCritMult: 1.45,
@@ -56,6 +58,7 @@ export const PIECE_REGISTRY = {
         tier: 3,
         name: 'Promoted Vanguard',
         cost: 90,
+        maxHp: 380,
         damage: 54,
         fireRate: 1.75,
         armorPierce: 0.5,
@@ -73,6 +76,7 @@ export const PIECE_REGISTRY = {
     unlockLevel: 2,
     sprite: 'piece_knight',
     cost: 80,
+    maxHp: 230,
     limit: null,
     pattern: 'knight',
     maxRay: 0,
@@ -90,6 +94,7 @@ export const PIECE_REGISTRY = {
         tier: 2,
         name: 'Gilded Charger',
         cost: 95,
+        maxHp: 335,
         damage: 64,
         fireRate: 0.88,
         splashRadius: 0.78,
@@ -100,6 +105,7 @@ export const PIECE_REGISTRY = {
         tier: 3,
         name: 'Paladin Steed',
         cost: 150,
+        maxHp: 465,
         damage: 102,
         fireRate: 1.0,
         splashRadius: 0.88,
@@ -117,6 +123,7 @@ export const PIECE_REGISTRY = {
     unlockLevel: 3,
     sprite: 'piece_bishop',
     cost: 105,
+    maxHp: 180,
     limit: null,
     pattern: 'bishop',
     maxRay: 6,
@@ -129,13 +136,14 @@ export const PIECE_REGISTRY = {
     sunderDuration: 3.8,
     accentColor: '#e5a93c',
     patternLabel: '4 Diagonal Rays (Piercing + Armor Sunder)',
-    tacticalTip: 'Channels a piercing amber beam along all 4 diagonals, hitting every enemy in line and sundering their armor by 38%.',
+    tacticalTip: 'Channels a piercing amber beam along all 4 diagonals, hitting every enemy in line and sundering their armor by 38%. Keep behind frontline pieces against siege enemies.',
     lore: 'Amber-crowned seers who bend sunbeams diagonally across marble halls.',
     upgrades: [
       {
         tier: 2,
         name: 'Sunfire Prelate',
         cost: 115,
+        maxHp: 260,
         damage: 68,
         fireRate: 1.05,
         sunderAmount: 0.52,
@@ -146,6 +154,7 @@ export const PIECE_REGISTRY = {
         tier: 3,
         name: 'Archbishop of Dawn',
         cost: 185,
+        maxHp: 365,
         damage: 112,
         fireRate: 1.22,
         maxRay: 8,
@@ -165,6 +174,7 @@ export const PIECE_REGISTRY = {
     unlockLevel: 4,
     sprite: 'piece_rook',
     cost: 135,
+    maxHp: 360,
     limit: null,
     pattern: 'rook',
     maxRay: 7,
@@ -175,28 +185,30 @@ export const PIECE_REGISTRY = {
     armorPierce: 0.68,
     accentColor: '#b56e35',
     patternLabel: '4 Straight Ranks & Files (Heavy AoE Cannon)',
-    tacticalTip: 'Fires devastating wide-blast bronze cannonballs down straight ranks and files, ignoring 68% armor. Place at the end of long straightaways to shatter Bastions and packed waves.',
+    tacticalTip: 'Fortified stone watchtower with high durability. Fires wide-blast bronze cannonballs down straight ranks and files, ignoring 68% armor to shatter Bastions.',
     lore: 'Mobile ivory watchtowers bristling with four bronze siege culverins.',
     upgrades: [
       {
         tier: 2,
         name: 'Ironwall Keep',
         cost: 145,
+        maxHp: 520,
         damage: 145,
         fireRate: 0.76,
         splashRadius: 1.32,
         armorPierce: 0.8,
-        desc: 'Crushing siege blast & 80% armor-piercing shells',
+        desc: 'Crushing siege blast, 520 HP keep & 80% armor pierce',
       },
       {
         tier: 3,
         name: 'Grand Citadel Tower',
         cost: 225,
+        maxHp: 720,
         damage: 245,
         fireRate: 0.88,
         splashRadius: 1.55,
         armorPierce: 0.92,
-        desc: 'Cataclysmic corridor barrage ignoring 92% enemy armor',
+        desc: 'Cataclysmic corridor barrage & 720 HP stone fortress',
       },
     ],
   },
@@ -209,6 +221,7 @@ export const PIECE_REGISTRY = {
     unlockLevel: 5,
     sprite: 'piece_queen',
     cost: 230,
+    maxHp: 265,
     limit: null,
     pattern: 'queen',
     maxRay: 5,
@@ -227,6 +240,7 @@ export const PIECE_REGISTRY = {
         tier: 2,
         name: 'Empress Radiant',
         cost: 220,
+        maxHp: 380,
         damage: 92,
         fireRate: 1.52,
         maxRay: 6,
@@ -238,6 +252,7 @@ export const PIECE_REGISTRY = {
         tier: 3,
         name: 'Ascendant Sovereign',
         cost: 340,
+        maxHp: 525,
         damage: 148,
         fireRate: 1.8,
         maxRay: 8,
@@ -256,6 +271,7 @@ export const PIECE_REGISTRY = {
     unlockLevel: 6,
     sprite: 'piece_king',
     cost: 180,
+    maxHp: 315,
     limit: 1,
     pattern: 'king',
     maxRay: 1,
@@ -278,6 +294,7 @@ export const PIECE_REGISTRY = {
         tier: 2,
         name: 'High Monarch',
         cost: 175,
+        maxHp: 455,
         damage: 88,
         fireRate: 1.05,
         auraBuff: { damageMult: 1.32, rateMult: 1.36, goldPerWave: 45 },
@@ -287,6 +304,7 @@ export const PIECE_REGISTRY = {
         tier: 3,
         name: 'Eternal Emperor',
         cost: 280,
+        maxHp: 620,
         damage: 145,
         fireRate: 1.25,
         auraBuff: { damageMult: 1.48, rateMult: 1.5, goldPerWave: 75 },
@@ -304,6 +322,7 @@ export const PIECE_REGISTRY = {
     unlockLevel: 7,
     sprite: 'piece_obelisk',
     cost: 135,
+    maxHp: 235,
     limit: null,
     pattern: 'radial',
     range: 2.15,
@@ -323,6 +342,7 @@ export const PIECE_REGISTRY = {
         tier: 2,
         name: 'Permafrost Spire',
         cost: 130,
+        maxHp: 335,
         damage: 42,
         fireRate: 0.9,
         range: 2.45,
@@ -335,6 +355,7 @@ export const PIECE_REGISTRY = {
         tier: 3,
         name: 'Absolute Zero Relic',
         cost: 205,
+        maxHp: 465,
         damage: 74,
         fireRate: 1.05,
         range: 2.75,
@@ -396,6 +417,28 @@ export function getUpgradeInfo(pieceId, currentTier) {
   const base = PIECE_REGISTRY[pieceId];
   if (!base || currentTier >= 3) return null;
   return base.upgrades[currentTier - 1] || null;
+}
+
+/**
+ * Repair cost scales proportionally with missing HP and NEVER exceeds the piece's original base placement cost.
+ */
+export function getTowerRepairCost(tower) {
+  if (!tower || !tower.maxHp || tower.hp >= tower.maxHp) return 0;
+  const base = PIECE_REGISTRY[tower.pieceId];
+  const originalCost = base ? base.cost : 40;
+  const missingRatio = Math.max(0, Math.min(1, (tower.maxHp - tower.hp) / tower.maxHp));
+  if (missingRatio <= 0.001) return 0;
+  return Math.max(4, Math.min(originalCost, Math.ceil(originalCost * missingRatio * 0.68)));
+}
+
+/**
+ * Sell refund scales gently with remaining HP (75% at full HP down to 45% when critically damaged),
+ * discouraging sell-and-rebuy exploits to dodge repair costs.
+ */
+export function getTowerSellRefund(tower) {
+  if (!tower) return 0;
+  const hpRatio = tower.maxHp ? Math.max(0, Math.min(1, tower.hp / tower.maxHp)) : 1;
+  return Math.round(tower.invested * (0.45 + 0.3 * hpRatio));
 }
 
 export function getUnlockedPiecesForLevel(levelNumber) {
