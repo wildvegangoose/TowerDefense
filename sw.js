@@ -4,7 +4,7 @@
  * while still supporting offline play on Android home screen.
  */
 
-const CACHE_NAME = 'towerdechess-v42';
+const CACHE_NAME = 'towerdechess-v43';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

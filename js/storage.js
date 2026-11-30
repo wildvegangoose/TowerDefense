@@ -18,8 +18,13 @@ const DIFFICULTY_MODES = ['novice', 'master', 'grandmaster'];
 
 export function createEmptyProgress() {
   return {
-    version: 4,
-    highestUnlocked: 1,
+    version: 5,
+    highestUnlocked: 1, // furthest level unlocked on ANY difficulty (drives tactics, chronicles, etc.)
+    unlockedByDifficulty: {
+      novice: 1,
+      master: 1,
+      grandmaster: 1,
+    },
     stars: {}, // levelId -> best stars across difficulties (0..3)
     starsByDifficulty: {
       novice: {},
@@ -96,7 +101,45 @@ function normalizeProgress(raw) {
   }
 
   base.updatedAt = Number(raw.updatedAt) || Date.now();
+
+  // Per-difficulty unlock frontier. Clearing a level on a harder difficulty also unlocks it
+  // on every easier difficulty, but never the other way round (Novice clears don't unlock Master).
+  const rawUnlocked = raw.unlockedByDifficulty && typeof raw.unlockedByDifficulty === 'object'
+    ? raw.unlockedByDifficulty
+    : null;
+  const maxClearedIn = (modes) => {
+    let best = 0;
+    for (const m of modes) {
+      for (const [k, v] of Object.entries(base.starsByDifficulty[m] || {})) {
+        const id = Number(k);
+        if (Number.isFinite(id) && Number(v) > 0) best = Math.max(best, id);
+      }
+    }
+    return best;
+  };
+  for (let i = 0; i < DIFFICULTY_MODES.length; i++) {
+    const mode = DIFFICULTY_MODES[i];
+    let value;
+    if (rawUnlocked && Number(rawUnlocked[mode]) > 0) {
+      value = Number(rawUnlocked[mode]);
+    } else if (mode === 'novice') {
+      // Legacy saves shared one frontier — grandfather it into Novice so nobody loses progress
+      value = base.highestUnlocked;
+    } else {
+      value = Math.min(base.highestUnlocked, maxClearedIn(DIFFICULTY_MODES.slice(i)) + 1);
+    }
+    base.unlockedByDifficulty[mode] = Math.max(1, Math.floor(value) || 1);
+  }
+  enforceUnlockOrder(base);
   return base;
+}
+
+/** Harder difficulties can never be ahead of easier ones; highestUnlocked mirrors the furthest. */
+function enforceUnlockOrder(progress) {
+  const u = progress.unlockedByDifficulty;
+  u.master = Math.max(u.master, u.grandmaster);
+  u.novice = Math.max(u.novice, u.master);
+  progress.highestUnlocked = Math.max(progress.highestUnlocked || 1, u.novice);
 }
 
 export function mergeProgress(a, b) {
@@ -153,6 +196,13 @@ export function mergeProgress(a, b) {
   out.tacticCharges = { ...tacticSource.tacticCharges };
 
   out.updatedAt = Math.max(pA.updatedAt, pB.updatedAt);
+  for (const mode of DIFFICULTY_MODES) {
+    out.unlockedByDifficulty[mode] = Math.max(
+      pA.unlockedByDifficulty[mode] || 1,
+      pB.unlockedByDifficulty[mode] || 1
+    );
+  }
+  enforceUnlockOrder(out);
   return out;
 }
 
@@ -287,6 +337,7 @@ export async function hydrateProgressFromBackup(currentProgress) {
   const merged = mergeProgress(currentProgress, backup);
   const changed = JSON.stringify(merged.stars) !== JSON.stringify(currentProgress.stars) ||
     merged.highestUnlocked !== currentProgress.highestUnlocked ||
+    JSON.stringify(merged.unlockedByDifficulty) !== JSON.stringify(currentProgress.unlockedByDifficulty) ||
     JSON.stringify(merged.starsByDifficulty) !== JSON.stringify(currentProgress.starsByDifficulty);
 
   if (changed) {
@@ -327,10 +378,26 @@ export function recordLevelVictory(
   if (score > 0) {
     next.bestScores[key] = Math.max(next.bestScores[key] || 0, Math.round(score));
   }
-  if (allowUnlockAdvance && levelId <= next.highestUnlocked && levelId + 1 <= totalLevels) {
+  const modeUnlocked = next.unlockedByDifficulty[mode] || 1;
+  if (allowUnlockAdvance && levelId <= modeUnlocked && levelId + 1 <= totalLevels) {
+    // Unlock the next level on this difficulty AND every easier one (never harder ones)
+    const modeIdx = DIFFICULTY_MODES.indexOf(mode);
+    for (let i = 0; i <= modeIdx; i++) {
+      const m = DIFFICULTY_MODES[i];
+      next.unlockedByDifficulty[m] = Math.max(next.unlockedByDifficulty[m] || 1, levelId + 1);
+    }
     next.highestUnlocked = Math.max(next.highestUnlocked, levelId + 1);
   }
+  enforceUnlockOrder(next);
   return saveProgress(next);
+}
+
+/** Furthest campaign level the player may attempt on the given difficulty. */
+export function getUnlockedLevelFor(progress, difficulty) {
+  const mode = normalizeMode(difficulty);
+  const v = Number(progress?.unlockedByDifficulty?.[mode]);
+  if (Number.isFinite(v) && v >= 1) return Math.floor(v);
+  return mode === 'novice' ? Math.max(1, Number(progress?.highestUnlocked) || 1) : 1;
 }
 
 export function markCutsceneSeen(progress, cutsceneId) {

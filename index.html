@@ -216,6 +216,10 @@
             </button>
           </div>
 
+          <!-- Dock stage: on mobile the builder and inspector share one grid cell so the
+               dock keeps a constant height whichever is visible (display: contents elsewhere). -->
+          <div class="dock-stage">
+          <div class="dock-builder">
           <!-- Active Piece Build Hint (Desktop/Mobile context strip) -->
           <div id="build-hint-bar" class="build-hint-bar"></div>
 
@@ -226,6 +230,7 @@
               <span id="roster-count-label" class="muted-note">Tap piece, then board square</span>
             </div>
             <div id="piece-dock" class="piece-dock" role="listbox" aria-label="Available Pieces"></div>
+          </div>
           </div>
 
           <!-- Selected Placed Tower Inspector (replaces/overlays dock on mobile when a piece is selected) -->
@@ -269,6 +274,7 @@
               <button id="btn-target-mode" class="btn btn-secondary btn-sm" type="button">Target: First</button>
               <button id="btn-sell-tower" class="btn btn-danger btn-sm" type="button">Sell</button>
             </div>
+          </div>
           </div>
         </aside>
       </div>

@@ -2256,6 +2256,13 @@ body {
   display: none;
 }
 
+/* Layout-transparent wrappers by default; the mobile block turns .dock-stage into a
+   single-cell grid so builder and inspector overlap and the dock height never jumps. */
+.dock-stage,
+.dock-builder {
+  display: contents;
+}
+
 .wave-panel {
   display: flex;
   align-items: center;
@@ -3001,10 +3008,54 @@ body {
     font-size: 0.8rem;
   }
 
-  /* When inspecting a tower on compact mobile screens, hide roster cleanly to keep board huge! */
-  .tactical-dock.inspecting #piece-roster-section,
+  /* Builder (hint + roster) and inspector share one grid cell: the cell is always as tall
+     as the taller of the two, so selecting/deselecting a piece never resizes the dock. */
+  .tactical-dock .dock-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    order: 1;
+  }
+
+  .tactical-dock .dock-stage > .dock-builder,
+  .tactical-dock .dock-stage > #tower-inspector {
+    grid-row: 1;
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  .tactical-dock .dock-builder {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Keep the hidden inspector laid out (invisible) so it still reserves its height. */
+  .tactical-dock .dock-stage > #tower-inspector.hidden {
+    display: flex !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .tactical-dock.inspecting .dock-builder {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* Override the global display:none so the hint keeps its slot while inspecting. */
   .tactical-dock.inspecting #build-hint-bar {
-    display: none;
+    display: -webkit-box;
+  }
+
+  /* Fixed two-line hint so switching the selected piece doesn't change height either. */
+  .tactical-dock #build-hint-bar {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    height: calc(0.76rem * 1.35 * 2);
+    flex-shrink: 0;
   }
 }
 

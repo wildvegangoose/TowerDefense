@@ -130,7 +130,7 @@ export const ENEMY_TYPES = {
     towerDamage: 18,
     towerAttackCooldown: 4.0,
     towerAttackColor: '#ff6e42',
-    trait: 'Armored siege golem (45% armor) that batters adjacent towers as it marches. Repair battered pieces before promoting!',
+    trait: 'Armored siege golem (45% armor) that batters adjacent towers as it marches. Battered pieces cost extra to promote (repair included).',
     matchups: {
       rook: 1.35,
       bishop: 1.3,

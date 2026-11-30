@@ -8,6 +8,7 @@ import {
   getPieceStats,
   getUpgradeInfo,
   getTowerRepairCost,
+  getTowerPromoteCost,
   getTowerSellRefund,
 } from '../data/pieces.js';
 import {
@@ -480,24 +481,24 @@ export class GameEngine {
   upgradeSelectedTower() {
     const tower = this.getSelectedTower();
     if (!tower) return false;
-    if (tower.maxHp && tower.hp < tower.maxHp) {
-      const stats = getPieceStats(tower.pieceId, tower.tier);
-      this._spawnFloatText(tower.col + 0.5, tower.row + 0.22, 'Repair First!', '#f0b848');
-      this._emitBanner(`Repair ${stats?.displayName || 'defender'} to full HP before promoting!`);
+    const pricing = getTowerPromoteCost(tower);
+    if (!pricing) return false;
+    const next = getUpgradeInfo(tower.pieceId, tower.tier);
+    if (this.gold < pricing.total) {
+      this._spawnFloatText(tower.col + 0.5, tower.row + 0.25, `Need ${pricing.total}g`, '#e06c58');
       return false;
     }
-    const next = getUpgradeInfo(tower.pieceId, tower.tier);
-    if (!next) return false;
-    if (this.gold < next.cost) return false;
 
-    this.gold -= next.cost;
+    // Damaged pieces can be promoted directly — the price includes the repair (Repair + Promote)
+    this.gold -= pricing.total;
     tower.tier += 1;
-    tower.invested += next.cost;
+    tower.invested += pricing.promote;
     const nextStats = getPieceStats(tower.pieceId, tower.tier);
     if (nextStats?.maxHp) {
       tower.maxHp = nextStats.maxHp;
-      tower.hp = nextStats.maxHp;
     }
+    tower.hp = tower.maxHp;
+    tower.hitFlash = 0;
     tower.placeAnim = 0.7;
     this._recomputeKingAuras();
     sound.playUpgrade(tower.tier);

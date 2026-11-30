@@ -73,6 +73,7 @@ import {
   addTacticCharges,
   consumeTacticCharge,
   ensureTacticStarterGrants,
+  getUnlockedLevelFor,
 } from './storage.js';
 
 class TowerDeChessApp {
@@ -107,7 +108,7 @@ class TowerDeChessApp {
     this.difficulty = normalizeDifficulty(this._readPref('towerdechess_difficulty'));
     this.weatherEnabled = this._readPref('towerdechess_weather_enabled') !== 'false';
     this.cutscenesEnabled = this._readPref('towerdechess_cutscenes_enabled') !== 'false';
-    this.selectedMapLevelId = Math.min(LEVELS.length, this.progress.highestUnlocked || 1);
+    this.selectedMapLevelId = this._modeUnlocked();
     this.justUnlockedLevelId = null;
     this.pendingProgression = null;
     this._progressionTimers = [];
@@ -413,7 +414,7 @@ class TowerDeChessApp {
       if (changed) {
         this.progress = progress;
         this._syncTacticStarterGrants();
-        this.selectedMapLevelId = Math.min(LEVELS.length, this.progress.highestUnlocked || 1);
+        this.selectedMapLevelId = this._modeUnlocked();
         this._renderCampaign(true);
       }
       // Wait until the 3-second WildGoose studio intro completes before auto-playing Prologue
@@ -478,12 +479,18 @@ class TowerDeChessApp {
 
     const setDiff = (mode) => {
       const normalized = normalizeDifficulty(mode);
+      const changed = normalized !== this.difficulty;
       this.difficulty = normalized;
       this._writePref('towerdechess_difficulty', normalized);
       sound.unlock();
       sound.playSelect();
       this._syncDifficultyUi();
-      this._renderCampaign(false);
+      if (changed) {
+        // Each difficulty has its own unlock frontier — jump the map to it
+        this.justUnlockedLevelId = null;
+        this.selectedMapLevelId = this._modeUnlocked();
+      }
+      this._renderCampaign(changed);
     };
     for (const btn of this.el.diffButtons || []) {
       btn.addEventListener('click', () => setDiff(btn.dataset.diff));
@@ -990,7 +997,7 @@ class TowerDeChessApp {
       const masStars = getTotalStars(this.progress, 'master');
       const gmStars = getTotalStars(this.progress, 'grandmaster');
       const ch = getChapterForLevel(this.progress.highestUnlocked);
-      this.el.settingsProgressSummary.textContent = `Unlocked up to Level ${this.progress.highestUnlocked} / ${LEVELS.length} (Chapter ${ch.roman}) • ★ ${novStars} Novice / ★ ${masStars} Master / ★ ${gmStars} Grandmaster`;
+      this.el.settingsProgressSummary.textContent = `Unlocked up to Level ${this.progress.highestUnlocked} / ${LEVELS.length} (Chapter ${ch.roman}) • Novice Lv.${this._modeUnlocked('novice')} ★ ${novStars} / Master Lv.${this._modeUnlocked('master')} ★ ${masStars} / Grandmaster Lv.${this._modeUnlocked('grandmaster')} ★ ${gmStars}`;
     }
   }
 
@@ -1038,6 +1045,11 @@ class TowerDeChessApp {
     this.el.saveStatusMsg.classList.toggle('error', Boolean(isError));
   }
 
+  /** Furthest campaign level unlocked on the given difficulty (defaults to the active one). */
+  _modeUnlocked(difficulty = this.difficulty) {
+    return Math.min(LEVELS.length, Math.max(1, getUnlockedLevelFor(this.progress, difficulty)));
+  }
+
   _syncDifficultyUi() {
     const active = normalizeDifficulty(this.difficulty);
     this.difficulty = active;
@@ -1071,8 +1083,9 @@ class TowerDeChessApp {
 
     const maxStars = LEVELS.length * 3;
     const modeStars = getTotalStars(this.progress, this.difficulty);
-    const frontierId = Math.min(LEVELS.length, this.progress.highestUnlocked || 1);
+    const frontierId = this._modeUnlocked();
     const revealedMax = frontierId;
+    const modeName = (DIFFICULTY_PRESETS[this.difficulty] || DIFFICULTY_PRESETS.novice).label || 'Novice';
 
     if (this.el.campaignTotalStars) {
       const modeTag =
@@ -1288,7 +1301,7 @@ class TowerDeChessApp {
 
       if (shrouded) {
         btn.className = 'map-node shrouded';
-        btn.title = `Conquer Level ${lvl.id - 1} to reveal this territory`;
+        btn.title = `Conquer Level ${lvl.id - 1} on ${modeName} to reveal this territory`;
         btn.innerHTML = `
           <div class="map-node-medallion">
             <span class="map-node-mystery-glyph">?</span>
@@ -1298,7 +1311,7 @@ class TowerDeChessApp {
         btn.addEventListener('click', () => {
           sound.unlock();
           if (this.el.mapRealmIndicator) {
-            this.el.mapRealmIndicator.textContent = `Conquer Level ${lvl.id - 1} to reveal Level ${lvl.id}!`;
+            this.el.mapRealmIndicator.textContent = `Conquer Level ${lvl.id - 1} on ${modeName} to reveal Level ${lvl.id}!`;
           }
         });
         canvas.appendChild(btn);
@@ -1357,7 +1370,7 @@ class TowerDeChessApp {
       fog.className = 'map-fog-bank';
       fog.innerHTML = `
         <span class="map-fog-pill">☁ Uncharted Lands • ${hiddenCount} ${hiddenCount === 1 ? 'Territory' : 'Territories'} Hidden in Fog</span>
-        <p class="map-fog-sub">Conquer Level ${frontierId} to part the mist and reveal the road ahead.</p>
+        <p class="map-fog-sub">Conquer Level ${frontierId} on ${modeName} to part the mist and reveal the road ahead.</p>
       `;
       canvas.appendChild(fog);
     }
@@ -1961,6 +1974,11 @@ class TowerDeChessApp {
   }
 
   _launchLevelBoard(lvl) {
+    if (!lvl.isQuickMatch && lvl.id > this._modeUnlocked()) {
+      // Level not yet unlocked on this difficulty (clears on easier difficulties don't count)
+      this._returnToCampaign();
+      return;
+    }
     this._clearProgressionTimers();
     this.pendingProgression = null;
     this._pendingBriefLevel = null;
@@ -2234,15 +2252,12 @@ class TowerDeChessApp {
     this.el.inspUpgradeDesc.classList.toggle('is-repair-locked', isDamaged && Boolean(nextUpg));
     if (nextUpg) {
       const nextIcon = tower.tier === 2 ? '♛' : '▲▲';
-      if (isDamaged) {
-        this.el.inspUpgradeDesc.textContent = `Damaged! Repair to full HP (${repairCost}g) before promoting to ${nextUpg.name}.`;
-        this.el.btnUpgradeTower.disabled = true;
-        this.el.btnUpgradeTower.textContent = 'Repair to Promote';
-      } else {
-        this.el.inspUpgradeDesc.textContent = `Promote → ${nextUpg.name}: ${nextUpg.desc}`;
-        this.el.btnUpgradeTower.disabled = state.gold < nextUpg.cost;
-        this.el.btnUpgradeTower.textContent = `${nextIcon} Promote (${nextUpg.cost}g)`;
-      }
+      const totalCost = nextUpg.cost + (isDamaged ? repairCost : 0);
+      this.el.btnUpgradeTower.disabled = state.gold < totalCost;
+      this.el.btnUpgradeTower.textContent = `${nextIcon} Promote (${totalCost}g)`;
+      this.el.inspUpgradeDesc.textContent = isDamaged
+        ? `Damaged — Promote now for ${totalCost}g (${nextUpg.cost}g + ${repairCost}g repair) → ${nextUpg.name} at full HP.`
+        : `Promote → ${nextUpg.name}: ${nextUpg.desc}`;
     } else {
       this.el.inspUpgradeDesc.textContent = isDamaged
         ? `Maximum Rank — Repair (${repairCost}g) to restore full stone fortitude.`
@@ -2455,7 +2470,7 @@ class TowerDeChessApp {
     };
 
     if (result.victory) {
-      const prevUnlocked = this.progress.highestUnlocked;
+      const prevUnlocked = this._modeUnlocked();
       this.progress = recordLevelVictory(this.progress, {
         levelId: result.level.id,
         stars: result.stars,
@@ -2479,17 +2494,18 @@ class TowerDeChessApp {
         );
       }
 
-      const newlyUnlocked = this.progress.highestUnlocked > prevUnlocked;
+      const modeUnlocked = this._modeUnlocked();
+      const newlyUnlocked = modeUnlocked > prevUnlocked;
       const nextLevel = LEVELS.find((l) => l.id === result.level.id + 1);
       if (newlyUnlocked) {
-        this.justUnlockedLevelId = this.progress.highestUnlocked;
-        this.selectedMapLevelId = this.progress.highestUnlocked;
-      } else if (nextLevel && nextLevel.id <= this.progress.highestUnlocked) {
+        this.justUnlockedLevelId = modeUnlocked;
+        this.selectedMapLevelId = modeUnlocked;
+      } else if (nextLevel && nextLevel.id <= modeUnlocked) {
         this.selectedMapLevelId = nextLevel.id;
       }
 
       this.pendingProgression =
-        nextLevel && nextLevel.id <= this.progress.highestUnlocked
+        nextLevel && nextLevel.id <= modeUnlocked
           ? { fromId: result.level.id, toId: nextLevel.id, newlyUnlocked }
           : null;
 

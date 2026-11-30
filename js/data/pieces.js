@@ -432,6 +432,19 @@ export function getTowerRepairCost(tower) {
 }
 
 /**
+ * Total gold to promote a tower right now: the promotion cost PLUS any outstanding repair cost.
+ * Promoting a damaged piece therefore costs exactly the same as Repair + Promote, in one tap.
+ * Returns null when the piece is already at max rank.
+ */
+export function getTowerPromoteCost(tower) {
+  if (!tower) return null;
+  const next = getUpgradeInfo(tower.pieceId, tower.tier);
+  if (!next) return null;
+  const repair = getTowerRepairCost(tower);
+  return { total: next.cost + repair, promote: next.cost, repair };
+}
+
+/**
  * Sell refund scales gently with remaining HP (75% at full HP down to 45% when critically damaged),
  * discouraging sell-and-rebuy exploits to dodge repair costs.
  */
