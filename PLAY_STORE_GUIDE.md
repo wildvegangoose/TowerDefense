@@ -9,7 +9,7 @@ Everything required to publish **TowerDeChess — Chess Tower Defense** (`io.git
 - **App Name:** `TowerDeChess: Chess Tower Defense`
 - **Package ID:** `io.github.wildvegangoose.towerdechess`
 - **Category:** Games → Strategy
-- **Pricing:** Free (No Ads, No In-App Purchases)
+- **Pricing:** Free (Contains optional rewarded ads; No In-App Purchases)
 - **Privacy Policy URL (already live on GitHub Pages):**
   `https://wildvegangoose.github.io/TowerDefense/privacy-policy.html`
 
@@ -35,7 +35,7 @@ Everything required to publish **TowerDeChess — Chess Tower Defense** (`io.git
 > - Tactile 2.5D tabletop chessboard with sculpted 3D chess miniatures
 > - 3-tier Piece Promotions & target-priority controls (First / Strongest / Closest / Last)
 > - Dynamic adaptive battle soundtrack & crisp combat sound effects
-> - 100% offline playable — zero ads, zero tracking, zero account required
+> - Playable offline — optional rewarded ads only (no forced pop-ups or banners, no account required)
 
 ---
 
@@ -52,16 +52,28 @@ Everything required to publish **TowerDeChess — Chess Tower Defense** (`io.git
 
 ## 3. Compliance Answers (Play Console Forms)
 
-- **Data Safety:**
-  - Does your app collect or share any of the required user data types? → **No**
 - **Ads:**
-  - Does your app contain ads? → **No**
+  - Does your app contain ads? → **Yes** (Google AdMob optional rewarded video ads)
+  - Live AdMob App ID configured in `android/app/src/main/AndroidManifest.xml`: `ca-app-pub-8248178152477495~1245770960`
+  - **Before Production launch:** Create a **Rewarded** Ad Unit in AdMob (format `ca-app-pub-8248178152477495/YYYYYYYYYY`), replace `androidRewardedAdId` in `js/ads.js`, and set `testingMode: false`. (Keep `testingMode: true` while running Internal/Closed tests so you don't serve live ads to test devices.)
+- **Advertising ID:**
+  - Does your app use advertising ID? → **Yes** → **Advertising or marketing** (and **Analytics** / **Fraud prevention, security, and compliance** per Google Mobile Ads SDK)
+- **Data Safety (Google Mobile Ads SDK / AdMob):**
+  - Does your app collect or share any of the required user data types? → **Yes** (via Google Mobile Ads SDK)
+  - Is all of the user data collected by your app encrypted in transit? → **Yes**
+  - Data types to declare (Collected & Shared for Advertising/Marketing, Analytics, Fraud Prevention):
+    - **Location → Approximate location**
+    - **App activity → App interactions**
+    - **App info and performance → Crash logs & Diagnostics**
+    - **Device or other IDs → Device or other IDs**
+- **Target Audience:**
+  - Select **13–15, 16–17, 18 and over** (avoid selecting under-13 unless AdMob is specifically configured for Google Play Families policy).
 - **App Access:**
   - All functionality is available without special access/login → **All functionality is available without special access**
 - **Content Rating (IARC):**
   - Violence: Mild fantasy/cartoon violence (chess pieces battling dark stone golems, no blood/gore) → typically **Everyone / PEGI 3–7**.
 - **Target API Level:**
-  - Configured to **`compileSdk = 35` / `targetSdk = 35` (Android 15)**, meeting Google Play's mandatory API requirement.
+  - Configured to **`compileSdk = 36` / `targetSdk = 36` (Android 16)**, meeting Google Play's mandatory API level requirement.
 
 ---
 
