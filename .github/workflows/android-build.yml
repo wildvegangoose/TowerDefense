@@ -47,8 +47,8 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > towerdechess-upload.jks
-            export ANDROID_KEYSTORE_PATH="towerdechess-upload.jks"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$PWD/towerdechess-upload.jks"
+            export ANDROID_KEYSTORE_PATH="$PWD/towerdechess-upload.jks"
           fi
           chmod +x gradlew
           ./gradlew bundleRelease
