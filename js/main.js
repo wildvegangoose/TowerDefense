@@ -164,6 +164,8 @@ class TowerDeChessApp {
       btnPause: document.getElementById('btn-pause'),
       btnPauseIcon: document.getElementById('btn-pause-icon'),
       btnGameSettings: document.getElementById('btn-game-settings'),
+      btnZoomReset: document.getElementById('btn-zoom-reset'),
+      zoomResetLabel: document.getElementById('zoom-reset-label'),
       battleBanner: document.getElementById('battle-banner'),
 
       // Touch Confirm
@@ -452,6 +454,7 @@ class TowerDeChessApp {
       onHudUpdate: (state) => this._renderHud(state),
       onBanner: (msg) => this._showBanner(msg),
       onGameEnd: (result) => this._handleGameEnd(result),
+      onZoomChange: (zoom) => this._syncZoomBadge(zoom),
     });
 
     const boardWrap = document.querySelector('.board-wrapper');
@@ -595,6 +598,11 @@ class TowerDeChessApp {
       this.engine?.togglePause();
     });
     this.el.btnGameSettings?.addEventListener('click', () => this._openSettings());
+    this.el.btnZoomReset?.addEventListener('click', () => {
+      sound.unlock();
+      sound.playSelect();
+      this.engine?.resetZoom();
+    });
 
     // Click any incoming wave enemy count pill to open its Story, Strengths & Weaknesses pop-up
     this.el.waveEnemiesPreview?.addEventListener('click', (e) => {
@@ -1091,6 +1099,15 @@ class TowerDeChessApp {
     if (this.el.qmDiffDesc) {
       const preset = DIFFICULTY_PRESETS[active] || DIFFICULTY_PRESETS.novice;
       this.el.qmDiffDesc.textContent = preset.desc;
+    }
+  }
+
+  _syncZoomBadge(zoom) {
+    if (!this.el.btnZoomReset) return;
+    const isZoomed = zoom > 1.04;
+    this.el.btnZoomReset.classList.toggle('hidden', !isZoomed);
+    if (isZoomed && this.el.zoomResetLabel) {
+      this.el.zoomResetLabel.textContent = `${zoom.toFixed(1)}×`;
     }
   }
 

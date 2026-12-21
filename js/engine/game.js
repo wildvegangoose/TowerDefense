@@ -158,6 +158,17 @@ export class GameEngine {
     this.originX = 0;
     this.originY = 0;
 
+    // Board camera zoom & pan (pinch-to-zoom, drag-pan when zoomed, wheel zoom)
+    this.minZoom = 1;
+    this.maxZoom = 2.6;
+    this.zoom = 1;
+    this.panX = 0;
+    this.panY = 0;
+    this._activePointers = new Map();
+    this._pinchState = null;
+    this._tapCandidate = null;
+    this._wasMultiTouch = false;
+
     this._bindEvents();
   }
 
@@ -179,45 +190,252 @@ export class GameEngine {
     };
   }
 
+  _clampCamera() {
+    this.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.zoom));
+    if (this.zoom <= 1.01) {
+      this.zoom = 1;
+      this.panX = 0;
+      this.panY = 0;
+      return;
+    }
+    const maxPanX = this.canvasW * 0.5 * (this.zoom - 1);
+    const maxPanY = this.canvasH * 0.5 * (this.zoom - 1);
+    this.panX = Math.max(-maxPanX, Math.min(maxPanX, this.panX));
+    this.panY = Math.max(-maxPanY, Math.min(maxPanY, this.panY));
+  }
+
+  _emitZoomChange() {
+    this.callbacks.onZoomChange?.(this.zoom);
+  }
+
+  resetZoom() {
+    this.zoom = 1;
+    this.panX = 0;
+    this.panY = 0;
+    this._pinchState = null;
+    this._emitZoomChange();
+  }
+
+  _applyZoomFromAnchor(anchorX, anchorY, targetX, targetY, nextZoom) {
+    const cx = this.canvasW * 0.5;
+    const cy = this.canvasH * 0.5;
+    const prevZoom = this.zoom;
+    const clampedZoom = Math.max(this.minZoom, Math.min(this.maxZoom, nextZoom));
+    const worldX = cx + (anchorX - cx - this.panX) / prevZoom;
+    const worldY = cy + (anchorY - cy - this.panY) / prevZoom;
+    this.zoom = clampedZoom;
+    this.panX = targetX - cx - (worldX - cx) * this.zoom;
+    this.panY = targetY - cy - (worldY - cy) * this.zoom;
+    this._clampCamera();
+    this._emitZoomChange();
+  }
+
+  _clientToCanvas(clientX, clientY) {
+    const rect = this.canvas.getBoundingClientRect();
+    return {
+      sx: clientX - rect.left,
+      sy: clientY - rect.top,
+    };
+  }
+
+  _clearPointerTracking() {
+    this._activePointers.clear();
+    this._pinchState = null;
+    this._tapCandidate = null;
+    this._wasMultiTouch = false;
+  }
+
+  _getPinchPair() {
+    const pts = Array.from(this._activePointers.values());
+    if (pts.length < 2) return null;
+    const p1 = pts[0];
+    const p2 = pts[1];
+    return {
+      dist: Math.hypot(p2.sx - p1.sx, p2.sy - p1.sy),
+      midX: (p1.sx + p2.sx) * 0.5,
+      midY: (p1.sy + p2.sy) * 0.5,
+    };
+  }
+
   _bindEvents() {
-    this._onPointerMove = (e) => {
-      if (e.pointerType === 'touch') {
-        this.isTouchDevice = true;
-        return;
-      }
-      const tile = this._clientToTile(e.clientX, e.clientY);
-      this.hoverTile = tile;
-    };
-
-    this._onPointerLeave = () => {
-      this.hoverTile = null;
-    };
-
     this._onPointerDown = (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       sound.unlock();
       if (e.pointerType === 'touch') {
         this.isTouchDevice = true;
       }
       if (this.gameState !== 'playing' && this.gameState !== 'paused') return;
 
-      const tile = this._clientToTile(e.clientX, e.clientY);
-      if (!tile) {
-        this.clearSelection();
-        return;
+      const { sx, sy } = this._clientToCanvas(e.clientX, e.clientY);
+      try {
+        this.canvas.setPointerCapture?.(e.pointerId);
+      } catch {
+        // Ignore capture failures on unsupported environments
       }
-      this._handleTileTap(tile.col, tile.row, e.pointerType === 'touch');
+
+      this._activePointers.set(e.pointerId, {
+        id: e.pointerId,
+        sx,
+        sy,
+        lastSx: sx,
+        lastSy: sy,
+        startSx: sx,
+        startSy: sy,
+        pointerType: e.pointerType,
+      });
+
+      if (this._activePointers.size === 1) {
+        this._wasMultiTouch = false;
+        this._pinchState = null;
+        this._tapCandidate = {
+          pointerId: e.pointerId,
+          startSx: sx,
+          startSy: sy,
+          pointerType: e.pointerType,
+          moved: false,
+        };
+      } else {
+        // Two or more fingers -> cancel pending tap and begin focal-point pinch-to-zoom + pan
+        this._wasMultiTouch = true;
+        this._tapCandidate = null;
+        this.hoverTile = null;
+        this._pinchState = this._getPinchPair();
+      }
     };
 
-    this.canvas.addEventListener('pointermove', this._onPointerMove);
-    this.canvas.addEventListener('pointerleave', this._onPointerLeave);
+    this._onPointerMove = (e) => {
+      if (e.pointerType === 'touch') {
+        this.isTouchDevice = true;
+      }
+
+      const tracked = this._activePointers.get(e.pointerId);
+      if (tracked) {
+        const { sx, sy } = this._clientToCanvas(e.clientX, e.clientY);
+        const stepDx = sx - tracked.lastSx;
+        const stepDy = sy - tracked.lastSy;
+        tracked.sx = sx;
+        tracked.sy = sy;
+        tracked.lastSx = sx;
+        tracked.lastSy = sy;
+
+        if (this._activePointers.size >= 2) {
+          const cur = this._getPinchPair();
+          if (cur && this._pinchState && this._pinchState.dist > 8 && cur.dist > 8) {
+            const scaleFactor = cur.dist / this._pinchState.dist;
+            this._applyZoomFromAnchor(
+              this._pinchState.midX,
+              this._pinchState.midY,
+              cur.midX,
+              cur.midY,
+              this.zoom * scaleFactor
+            );
+          }
+          this._pinchState = cur;
+          return;
+        }
+
+        // Single-finger drag: pan smoothly when zoomed in, or cancel tap if dragged too far
+        const totalDist = Math.hypot(sx - tracked.startSx, sy - tracked.startSy);
+        if (this.zoom > 1.02) {
+          if (this._wasMultiTouch || totalDist > 8) {
+            if (this._tapCandidate) this._tapCandidate.moved = true;
+            this.panX += stepDx;
+            this.panY += stepDy;
+            this._clampCamera();
+          }
+        } else if (totalDist > 14 && this._tapCandidate) {
+          this._tapCandidate.moved = true;
+        }
+        return;
+      }
+
+      if (e.pointerType === 'touch') return;
+      const tile = this._clientToTile(e.clientX, e.clientY);
+      this.hoverTile = tile;
+    };
+
+    this._onPointerUpOrCancel = (e) => {
+      const wasTracked = this._activePointers.has(e.pointerId);
+      if (wasTracked) {
+        this._activePointers.delete(e.pointerId);
+      }
+      try {
+        if (this.canvas.hasPointerCapture?.(e.pointerId)) {
+          this.canvas.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore release errors
+      }
+
+      if (this._activePointers.size >= 2) {
+        this._pinchState = this._getPinchPair();
+        return;
+      }
+
+      if (this._activePointers.size === 1) {
+        // One finger left after pinching: reset its last pos so 1-finger pan continues without jumping
+        this._pinchState = null;
+        for (const rem of this._activePointers.values()) {
+          rem.lastSx = rem.sx;
+          rem.lastSy = rem.sy;
+          rem.startSx = rem.sx;
+          rem.startSy = rem.sy;
+        }
+        return;
+      }
+
+      // All fingers lifted
+      const tap = this._tapCandidate;
+      const multi = this._wasMultiTouch;
+      this._pinchState = null;
+      this._tapCandidate = null;
+      this._wasMultiTouch = false;
+
+      if (
+        e.type === 'pointerup' &&
+        !multi &&
+        tap &&
+        tap.pointerId === e.pointerId &&
+        !tap.moved &&
+        (this.gameState === 'playing' || this.gameState === 'paused')
+      ) {
+        const tile = this._clientToTile(e.clientX, e.clientY);
+        if (!tile) {
+          this.clearSelection();
+        } else {
+          this._handleTileTap(tile.col, tile.row, tap.pointerType === 'touch');
+        }
+      }
+    };
+
+    this._onPointerLeave = () => {
+      this.hoverTile = null;
+    };
+
+    this._onWheel = (e) => {
+      if (this.gameState !== 'playing' && this.gameState !== 'paused') return;
+      e.preventDefault();
+      const { sx, sy } = this._clientToCanvas(e.clientX, e.clientY);
+      const factor = Math.exp(-e.deltaY * 0.0018);
+      this._applyZoomFromAnchor(sx, sy, sx, sy, this.zoom * factor);
+    };
+
     this.canvas.addEventListener('pointerdown', this._onPointerDown);
+    this.canvas.addEventListener('pointermove', this._onPointerMove);
+    this.canvas.addEventListener('pointerup', this._onPointerUpOrCancel);
+    this.canvas.addEventListener('pointercancel', this._onPointerUpOrCancel);
+    this.canvas.addEventListener('pointerleave', this._onPointerLeave);
+    this.canvas.addEventListener('wheel', this._onWheel, { passive: false });
   }
 
   destroy() {
     this.stop();
-    this.canvas.removeEventListener('pointermove', this._onPointerMove);
-    this.canvas.removeEventListener('pointerleave', this._onPointerLeave);
     this.canvas.removeEventListener('pointerdown', this._onPointerDown);
+    this.canvas.removeEventListener('pointermove', this._onPointerMove);
+    this.canvas.removeEventListener('pointerup', this._onPointerUpOrCancel);
+    this.canvas.removeEventListener('pointercancel', this._onPointerUpOrCancel);
+    this.canvas.removeEventListener('pointerleave', this._onPointerLeave);
+    this.canvas.removeEventListener('wheel', this._onWheel);
   }
 
   resize() {
@@ -252,6 +470,7 @@ export class GameEngine {
     const boardDiamondH = BOARD_SIZE * this.tileH;
     this.originX = availW * 0.5;
     this.originY = (availH - boardDiamondH) * 0.5 - this.tileH * 0.22;
+    this._clampCamera();
   }
 
   loadLevel(level, difficulty = 'novice') {
@@ -294,6 +513,8 @@ export class GameEngine {
     this.selectedBuildPieceId = level.unlocksPiece || 'pawn';
     this.previewTile = null;
     this.selectedTowerId = null;
+    this._clearPointerTracking();
+    this.resetZoom();
 
     sound.restartMusic();
     sound.setMusicDucked(false);
@@ -322,6 +543,7 @@ export class GameEngine {
   }
 
   stop() {
+    this._clearPointerTracking();
     if (this.rafId) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -647,10 +869,12 @@ export class GameEngine {
   }
 
   _clientToTile(clientX, clientY) {
-    const rect = this.canvas.getBoundingClientRect();
-    const sx = clientX - rect.left;
-    const sy = clientY - rect.top;
-    const { u, v } = this.screenToBoard(sx, sy);
+    const { sx, sy } = this._clientToCanvas(clientX, clientY);
+    const cx = this.canvasW * 0.5;
+    const cy = this.canvasH * 0.5;
+    const wx = cx + (sx - cx - this.panX) / this.zoom;
+    const wy = cy + (sy - cy - this.panY) / this.zoom;
+    const { u, v } = this.screenToBoard(wx, wy);
     const col = Math.floor(u);
     const row = Math.floor(v);
     if (col < 0 || col >= BOARD_SIZE || row < 0 || row >= BOARD_SIZE) return null;
@@ -1739,6 +1963,15 @@ export class GameEngine {
     if (this.shakeTime > 0) {
       const mag = this.shakeIntensity * (this.shakeTime / 0.3);
       ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+    }
+
+    // Board camera zoom & pan transform
+    if (this.zoom !== 1 || this.panX !== 0 || this.panY !== 0) {
+      const cx = this.canvasW * 0.5;
+      const cy = this.canvasH * 0.5;
+      ctx.translate(cx + this.panX, cy + this.panY);
+      ctx.scale(this.zoom, this.zoom);
+      ctx.translate(-cx, -cy);
     }
 
     this._drawWalnutSlab(ctx);
