@@ -3696,7 +3696,7 @@ body {
   }
 }
 
-/* ==================== WILDGOOSE STUDIO OPENING INTRO (3s) ==================== */
+/* ==================== FLYING PENGUIN GAMES OPENING INTRO (3s) ==================== */
 
 .studio-intro {
   position: fixed;
@@ -3800,7 +3800,7 @@ body {
   pointer-events: none;
 }
 
-/* Alpha-masked crisp white diagonal silhouette sweeping right across the WildGoose emblem */
+/* Alpha-masked crisp white diagonal silhouette sweeping right across the Flying Penguin emblem */
 .studio-logo-sheen-mask {
   position: absolute;
   inset: 0;
@@ -3854,12 +3854,13 @@ body {
 .studio-wordmark {
   position: relative;
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 6.2vw, 2.55rem);
+  font-size: clamp(1.25rem, 4.9vw, 2.3rem);
   font-weight: 800;
-  letter-spacing: 0.22em;
-  text-indent: 0.22em;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
   line-height: 1.05;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .studio-wordmark-base {
@@ -4714,6 +4715,73 @@ body {
   .enemy-intel-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* ==================== SETTINGS CREDITS & LEAVE BATTLE CONFIRMATION ==================== */
+
+.credits-lockup {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(44, 29, 18, 0.72) 0%, rgba(24, 15, 9, 0.88) 100%);
+  border: 1px solid rgba(214, 170, 88, 0.24);
+}
+
+.credits-studio-logo {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+}
+
+.credits-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.credits-copy strong {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  letter-spacing: 0.06em;
+  color: var(--gold-bright);
+}
+
+.credits-copy span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.credits-copy .credits-copyright {
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+
+.leave-confirm-card {
+  max-width: 410px;
+  text-align: center;
+}
+
+.leave-confirm-card h2 {
+  margin: 4px 0 10px;
+}
+
+.leave-confirm-card .result-summary {
+  margin-bottom: 18px;
+}
+
+.leave-confirm-actions {
+  justify-content: center;
+  gap: 12px;
+}
+
+.leave-confirm-actions .btn {
+  flex: 1 1 0;
+  min-width: 124px;
 }
 
 

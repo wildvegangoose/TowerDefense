@@ -18,7 +18,7 @@
 </head>
 <body>
   <!-- ==================== STUDIO OPENING INTRO (3s) ==================== -->
-  <div id="studio-intro" class="studio-intro" role="presentation" aria-label="WildGoose Studio">
+  <div id="studio-intro" class="studio-intro" role="presentation" aria-label="Flying Penguin Games">
     <div class="studio-intro-backdrop" aria-hidden="true"></div>
     <div class="studio-diagonal-ribbon" aria-hidden="true"></div>
     <div class="studio-intro-lockup">
@@ -26,8 +26,8 @@
         <img
           id="studio-logo-img"
           class="studio-logo-img"
-          src="assets/icons/wildgoose_logo.png"
-          alt="WildGoose"
+          src="assets/icons/flyingpenguin_logo.png"
+          alt="Flying Penguin Games"
         />
         <div id="studio-logo-sheen-mask" class="studio-logo-sheen-mask" aria-hidden="true">
           <div class="studio-logo-sheen-bar"></div>
@@ -35,11 +35,11 @@
       </div>
       <div class="studio-wordmark-wrap">
         <div class="studio-wordmark">
-          <span class="studio-wordmark-base">WILDGOOSE</span>
-          <span class="studio-wordmark-glint" aria-hidden="true">WILDGOOSE</span>
+          <span class="studio-wordmark-base">FLYING PENGUIN</span>
+          <span class="studio-wordmark-glint" aria-hidden="true">FLYING PENGUIN</span>
         </div>
         <div class="studio-divider" aria-hidden="true"></div>
-        <div class="studio-tagline">STUDIOS</div>
+        <div class="studio-tagline">GAMES</div>
       </div>
     </div>
   </div>
@@ -593,6 +593,33 @@
           </div>
 
           <p id="settings-status-msg" class="save-status-msg"></p>
+        </div>
+
+        <div class="settings-section settings-credits">
+          <h3 class="settings-section-title">Credits</h3>
+          <div class="credits-lockup">
+            <img src="assets/icons/flyingpenguin_logo.png" alt="Flying Penguin Games" class="credits-studio-logo" />
+            <div class="credits-copy">
+              <strong>Flying Penguin Games</strong>
+              <span>TowerDeChess — Chess Tower Defense</span>
+              <span class="credits-copyright">&copy; 2026 Flying Penguin Games. All rights reserved.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== LEAVE BATTLE CONFIRMATION MODAL ==================== -->
+    <div id="modal-leave-confirm" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="leave-confirm-title">
+      <div class="modal-card leave-confirm-card">
+        <span class="modal-kicker">BATTLE IN PROGRESS</span>
+        <h2 id="leave-confirm-title">Leave This Battle?</h2>
+        <p id="leave-confirm-msg" class="result-summary">
+          Your current board layout and wave progress will be lost if you leave now.
+        </p>
+        <div class="modal-actions leave-confirm-actions">
+          <button id="btn-leave-cancel" class="btn btn-gold" type="button">Keep Playing</button>
+          <button id="btn-leave-confirm" class="btn btn-danger" type="button">Leave Battle</button>
         </div>
       </div>
     </div>

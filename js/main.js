@@ -303,7 +303,13 @@ class TowerDeChessApp {
       enemyIntelStrengths: document.getElementById('enemy-intel-strengths'),
       enemyIntelWeaknesses: document.getElementById('enemy-intel-weaknesses'),
 
-      // WildGoose Studio Opening Intro
+      // Leave Battle Confirmation Modal
+      modalLeaveConfirm: document.getElementById('modal-leave-confirm'),
+      leaveConfirmMsg: document.getElementById('leave-confirm-msg'),
+      btnLeaveCancel: document.getElementById('btn-leave-cancel'),
+      btnLeaveConfirm: document.getElementById('btn-leave-confirm'),
+
+      // Flying Penguin Games Opening Intro
       studioIntro: document.getElementById('studio-intro'),
       studioLogoImg: document.getElementById('studio-logo-img'),
       studioLogoSheenMask: document.getElementById('studio-logo-sheen-mask'),
@@ -417,7 +423,7 @@ class TowerDeChessApp {
         this.selectedMapLevelId = this._modeUnlocked();
         this._renderCampaign(true);
       }
-      // Wait until the 3-second WildGoose studio intro completes before auto-playing Prologue
+      // Wait until the 3-second Flying Penguin Games intro completes before auto-playing Prologue
       await this._studioIntroDone;
       if (
         this.cutscenesEnabled &&
@@ -565,7 +571,20 @@ class TowerDeChessApp {
       this._returnToHome();
     });
 
-    this.el.btnBackMenu.addEventListener('click', () => this._leaveBattle());
+    this.el.btnBackMenu.addEventListener('click', () => this._requestLeaveBattle());
+    this.el.btnLeaveCancel?.addEventListener('click', () => {
+      sound.unlock();
+      sound.playSelect();
+      this._closeLeaveConfirm();
+    });
+    this.el.btnLeaveConfirm?.addEventListener('click', () => {
+      sound.unlock();
+      sound.playSelect();
+      this._confirmLeaveBattle();
+    });
+    this.el.modalLeaveConfirm?.addEventListener('click', (e) => {
+      if (e.target === this.el.modalLeaveConfirm) this._closeLeaveConfirm();
+    });
     this.el.btnStartWave.addEventListener('click', () => this.engine?.startNextWave());
     this.el.btnSpeed.addEventListener('click', () => {
       sound.unlock();
@@ -590,7 +609,12 @@ class TowerDeChessApp {
       if (e.target === this.el.modalEnemyIntel) this._closeEnemyIntel();
     });
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !this.el.modalEnemyIntel?.classList.contains('hidden')) {
+      if (e.key !== 'Escape') return;
+      if (!this.el.modalLeaveConfirm?.classList.contains('hidden')) {
+        this._closeLeaveConfirm();
+        return;
+      }
+      if (!this.el.modalEnemyIntel?.classList.contains('hidden')) {
         this._closeEnemyIntel();
       }
     });
@@ -697,9 +721,10 @@ class TowerDeChessApp {
     this.el.btnSettingsMap?.addEventListener('click', () => {
       sound.unlock();
       sound.playSelect();
+      const wasPausedBySettings = Boolean(this._pausedBySettings);
       this._pausedBySettings = false;
       this.el.modalSettings.classList.add('hidden');
-      this._leaveBattle();
+      this._requestLeaveBattle(wasPausedBySettings);
     });
     this.el.toggleSettingMusic?.addEventListener('change', (e) => {
       sound.unlock();
@@ -806,6 +831,7 @@ class TowerDeChessApp {
   _hasBackTarget() {
     return (
       Boolean(this.cutscene?.isOpen()) ||
+      !this.el.modalLeaveConfirm?.classList.contains('hidden') ||
       !this.el.modalEnemyIntel?.classList.contains('hidden') ||
       !this.el.modalSettings?.classList.contains('hidden') ||
       !this.el.modalQuickmatch?.classList.contains('hidden') ||
@@ -849,6 +875,10 @@ class TowerDeChessApp {
       this.cutscene.stop(true);
       return true;
     }
+    if (!this.el.modalLeaveConfirm?.classList.contains('hidden')) {
+      this._closeLeaveConfirm();
+      return true;
+    }
     if (!this.el.modalEnemyIntel?.classList.contains('hidden')) {
       this._closeEnemyIntel();
       return true;
@@ -879,7 +909,7 @@ class TowerDeChessApp {
       return true;
     }
     if (this.el.screenGame?.classList.contains('active')) {
-      this._leaveBattle();
+      this._requestLeaveBattle();
       return true;
     }
     if (this.el.screenCampaign?.classList.contains('active')) {
@@ -1946,16 +1976,66 @@ class TowerDeChessApp {
     this._pendingBriefLevel = null;
     this._pausedBySettings = false;
     this._pausedByEnemyIntel = false;
+    this._pausedByLeaveConfirm = false;
     this.el.modalBriefing.classList.add('hidden');
     this.el.modalResult.classList.add('hidden');
     this.el.modalSettings?.classList.add('hidden');
     this.el.modalEnemyIntel?.classList.add('hidden');
+    this.el.modalLeaveConfirm?.classList.add('hidden');
     this.el.screenGame.classList.remove('active');
     this.el.screenCampaign.classList.remove('active');
     this.el.screenHome.classList.add('active');
     this._syncViewportHeight();
     this._renderCampaign(false);
     this._syncHistoryGuard();
+  }
+
+  _requestLeaveBattle(inheritedPause = false) {
+    if (!this.el.screenGame?.classList.contains('active')) {
+      this._leaveBattle();
+      return;
+    }
+    // If battle has already ended (victory or defeat), leave immediately without prompting
+    const state = this.engine?.gameState;
+    if (state === 'victory' || state === 'defeat' || !this.el.modalLeaveConfirm) {
+      this._leaveBattle();
+      return;
+    }
+    if (!this.el.modalLeaveConfirm.classList.contains('hidden')) return;
+
+    sound.unlock();
+    sound.playSelect();
+
+    this._pausedByLeaveConfirm = Boolean(inheritedPause);
+    if (state === 'playing') {
+      this.engine.togglePause();
+      this._pausedByLeaveConfirm = true;
+    }
+
+    if (this.el.leaveConfirmMsg) {
+      const dest = this.currentLevel?.isQuickMatch ? 'Main Menu' : 'Campaign Map';
+      this.el.leaveConfirmMsg.textContent = `Your current board layout and wave progress will be lost if you return to the ${dest}.`;
+    }
+
+    this.el.modalLeaveConfirm.classList.remove('hidden');
+    this._syncHistoryGuard();
+  }
+
+  _closeLeaveConfirm() {
+    this.el.modalLeaveConfirm?.classList.add('hidden');
+    if (this._pausedByLeaveConfirm && this.el.screenGame?.classList.contains('active')) {
+      if (this.engine?.gameState === 'paused') {
+        this.engine.togglePause();
+      }
+      this._pausedByLeaveConfirm = false;
+    }
+    this._syncHistoryGuard();
+  }
+
+  _confirmLeaveBattle() {
+    this.el.modalLeaveConfirm?.classList.add('hidden');
+    this._pausedByLeaveConfirm = false;
+    this._leaveBattle();
   }
 
   _leaveBattle() {
@@ -1983,6 +2063,8 @@ class TowerDeChessApp {
     this.pendingProgression = null;
     this._pendingBriefLevel = null;
     this._pausedByEnemyIntel = false;
+    this._pausedByLeaveConfirm = false;
+    this.el.modalLeaveConfirm?.classList.add('hidden');
     this._lastWavePreviewSig = '';
     this.currentLevel = lvl;
     if (!lvl.isQuickMatch) {
@@ -2036,10 +2118,12 @@ class TowerDeChessApp {
     this._pendingBriefLevel = null;
     this._pausedBySettings = false;
     this._pausedByEnemyIntel = false;
+    this._pausedByLeaveConfirm = false;
     this.el.modalBriefing.classList.add('hidden');
     this.el.modalResult.classList.add('hidden');
     this.el.modalSettings?.classList.add('hidden');
     this.el.modalEnemyIntel?.classList.add('hidden');
+    this.el.modalLeaveConfirm?.classList.add('hidden');
     this.el.screenGame.classList.remove('active');
     this.el.screenHome.classList.remove('active');
     this.el.screenCampaign.classList.add('active');

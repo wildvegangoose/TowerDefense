@@ -275,6 +275,6 @@ All defenders are data-driven in `js/data/pieces.js`:
 
 ## License & Copyright
 
-**Proprietary — All Rights Reserved.** Copyright © 2026 `wildvegangoose`.
+**Proprietary — All Rights Reserved.** Copyright © 2026 **Flying Penguin Games**.
 
 No open-source or permissive license is granted. Copying, modifying, redistributing, re-hosting, or publishing **TowerDeChess** (or any derivative/rebranded build, artwork, audio, video, or story assets) to the **Google Play Store**, Apple App Store, or any other distribution platform without prior express written permission is strictly prohibited. See [`LICENSE`](LICENSE) for full terms.

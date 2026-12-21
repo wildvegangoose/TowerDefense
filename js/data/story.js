@@ -1,14 +1,10 @@
 /**
  * Narrative Lore, Villains, Enemy Bestiary, Level Dispatches & Cutscenes
- * for TowerDeChess: "The Shattered Gambit".
+ * for TowerDeChess: "The Shattered Crown".
  *
- * Every campaign level (Levels 1-18) plus the Epilogue has its own 30-second
- * story (4 x 7.5s motion-comic slides, or 4 x 8s stitched Veo MP4 shots with
- * 0.6s crossfades -> 30.2s). A cutscene with a `video` key plays
- * `assets/videos/<video>.mp4` with its own audio, overlaying each slide's
- * caption from its `videoStart` cue; its painted slides remain the fallback.
- * Drop a generated MP4 into `assets/videos/<id>.mp4` and set `video: '<id>'`
- * to upgrade any level's motion-comic to a Veo cinematic.
+ * Every campaign level (Levels 1-18) plus the Epilogue has its own ~30-second
+ * cinematic synced shot-for-shot to `assets/videos/<id>.mp4` via `videoStart`
+ * cues, with painted slides retained as fallback.
  */
 
 export const CUTSCENES = {
@@ -16,13 +12,13 @@ export const CUTSCENES = {
     "id": "prologue",
     "levelId": 1,
     "chapter": 1,
-    "title": "The Shattered Gambit",
+    "title": "The Broken Promise",
     "chapterLabel": "LEVEL 1 • PROLOGUE",
     "unlockLevel": 1,
     "musicMode": "prep",
     "particleTheme": "gold",
     "thumbScene": "scene_prologue_1",
-    "summary": "How the Accord of Sixty-Four fell when Malakor shattered his Black Crown, leaving lone Pawns to hold the Opening Rank.",
+    "summary": "Two kingdoms shared one board in peace until King Malakor smashed his crown, leaving a line of ordinary Pawns to hold back the fire.",
     "slides": [
       {
         "scene": "scene_prologue_1",
@@ -37,8 +33,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "CHRONICLE OF AETHELGARD",
-        "caption": "For a thousand winters, Aethelgard endured under the Accord of Sixty-Four — an ancient pact binding Ivory and Obsidian to the Sacred Laws of the Board."
+        "speaker": "THE STORY BEGINS",
+        "caption": "For generations, White and Black shared one sunlit board in peace — two brothers ruling side by side, bound by honor and fair play."
       },
       {
         "scene": "scene_prologue_2",
@@ -53,8 +49,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "MALAKOR, THE UNBOUND KING",
-        "caption": "\"No sovereign kneels to sixty-four squares!\" Shattering his Black Crown at the edge of the world, Malakor tore open the Rift — unleashing an army bound by no rule of chess."
+        "speaker": "MALAKOR",
+        "caption": "\"I am done playing by your rules, brother!\" Smashing his own crown into the stone, Malakor tore open the fire beneath the world."
       },
       {
         "scene": "scene_prologue_1",
@@ -69,8 +65,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "The Court is scattered across the Ivory Ranks. Only a line of humble Pawns remains to hold the first bastion — rally the Royal Set before the Citadel Gate falls!"
+        "speaker": "THE FIRST LINE",
+        "caption": "The great lords scattered in the panic. Tonight, only a quiet line of ordinary Pawns stands between the fire and everyone they love."
       }
     ],
     "video": "prologue"
@@ -79,13 +75,13 @@ export const CUTSCENES = {
     "id": "level_02",
     "levelId": 2,
     "chapter": 1,
-    "title": "The Knight's Fork",
-    "chapterLabel": "LEVEL 2 • THE IVORY RANKS",
+    "title": "The Knight's Leap",
+    "chapterLabel": "LEVEL 2 • THE HIGHLAND ROADS",
     "unlockLevel": 2,
     "musicMode": "prep",
     "particleTheme": "gold",
     "thumbScene": "scene_level_02",
-    "summary": "Shadow Chargers race down the autumn twin hairpins until the Royal Knights vault from the highland ridges to fork both lanes.",
+    "summary": "After the Pawns hold the border overnight, dark riders pour into the autumn valley until Captain Rowan and the White Knights leap to the rescue.",
     "slides": [
       {
         "scene": "scene_level_02",
@@ -100,8 +96,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "HIGHLAND WATCHTOWER",
-        "caption": "Dawn breaks amber over the Twin Hairpins, yet the valley trembles. Through swirling autumn leaves, scouts spot dark warhorses thundering off the broken border."
+        "speaker": "MORNING AFTER",
+        "caption": "The Pawns bought the kingdom one more sunrise. Down in the autumn valley, quiet stone roads tremble under the sound of approaching hooves."
       },
       {
         "scene": "scene_prologue_2",
@@ -116,8 +112,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "CAPTAIN AURELIAN",
-        "caption": "\"They have cast off the L-jump oath!\" Spiked Shadow Chargers tear straight through the hairpin switchbacks, too swift for solitary Pawns to catch alone."
+        "speaker": "CAPTAIN ROWAN",
+        "caption": "\"They're cutting straight for the villages!\" Dark horsemen tear through the winding pass — far too fast for foot soldiers to catch."
       },
       {
         "scene": "scene_level_02",
@@ -132,8 +128,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "ROYAL CAVALRY ORDER",
-        "caption": "From the sunlit marble ridges above, the Ivory Knights answer the horn — gleaming warhorses lowering their gilded lances to leap clean across the chasm."
+        "speaker": "CAPTAIN ROWAN",
+        "caption": "\"Hold on! We're coming!\" High on the marble cliffs, Rowan and the White Knights sound the horn and spur their horses toward the edge."
       },
       {
         "scene": "scene_level_02",
@@ -148,8 +144,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "Vault over the stone wall and fork both hairpins at once! Command the central ridges and shatter the Shadow Charger raid before they turn the flank."
+        "speaker": "THE HIGHLAND STAND",
+        "caption": "Leaping clean over the canyon wall, the Knights slam down between the two roads. Nobody gets past this ridge today."
       }
     ],
     "video": "level_02"
@@ -158,13 +154,13 @@ export const CUTSCENES = {
     "id": "level_03",
     "levelId": 3,
     "chapter": 1,
-    "title": "The Bishop's Diagonal",
-    "chapterLabel": "LEVEL 3 • THE IVORY RANKS",
+    "title": "Light on the Stairs",
+    "chapterLabel": "LEVEL 3 • THE MISTY SANCTUARY",
     "unlockLevel": 3,
     "musicMode": "prep",
     "particleTheme": "gold",
     "thumbScene": "scene_level_03",
-    "summary": "Blighted Clerics ascend the misty Sunbeam Staircase with crimson mending lanterns until the Solar Bishops pierce the fog along every diagonal.",
+    "summary": "Hooded healers climb the misty mountain steps using red lanterns to mend the enemy, forcing Sister Elena and the White Bishops to enter the fight.",
     "slides": [
       {
         "scene": "scene_level_03",
@@ -179,8 +175,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "CHRONICLE OF AETHELGARD",
-        "caption": "High in the cliffside sanctuaries stands the Sunbeam Staircase — stepped marble terraces where light itself obeys the sacred diagonal geometry of the Board."
+        "speaker": "THE MOUNTAIN STEPS",
+        "caption": "High above the valley, cold mist wraps around the temple stairs — a place of quiet prayer that has never known war."
       },
       {
         "scene": "scene_level_03",
@@ -195,8 +191,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "ARCH-CANTOR'S DISCIPLES",
-        "caption": "From the gorge below climb hooded Blighted Clerics. Swinging lanterns of stolen Rift-fire, their dark chants knit shattered obsidian armor back together mid-stride."
+        "speaker": "SISTER ELENA",
+        "caption": "\"Look at their lanterns... they won't let the fallen rest.\" Hooded strangers climb the steps, using dark red fire to stitch shattered enemies back together."
       },
       {
         "scene": "scene_level_03",
@@ -211,8 +207,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "PRELATE SERAPHINA",
-        "caption": "\"Let the shadow flee the true diagonal!\" Stepping onto the gilded landings, the Ivory Bishops raise their sun-staves and draw down blazing beams of dawn."
+        "speaker": "SISTER ELENA",
+        "caption": "\"We swore never to take up swords — so we will fight with light.\" Stepping onto the sunlit landings, the Bishops raise their staves."
       },
       {
         "scene": "scene_level_03",
@@ -227,8 +223,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "Line your Bishops along the long diagonal terraces to cleave entire columns and sunder heavy armor — silence the Clerics before their dark chorus reaches the summit!"
+        "speaker": "SISTER ELENA",
+        "caption": "Golden beams slice cleanly through the fog, breaking the dark spell down every diagonal step. The sanctuary will not fall."
       }
     ],
     "video": "level_03"
@@ -237,13 +233,13 @@ export const CUTSCENES = {
     "id": "level_04",
     "levelId": 4,
     "chapter": 1,
-    "title": "The Rook's Siege",
-    "chapterLabel": "LEVEL 4 • THE IVORY RANKS",
+    "title": "Thunder on the Road",
+    "chapterLabel": "LEVEL 4 • THE GREAT AVENUE",
     "unlockLevel": 4,
     "musicMode": "battle",
     "particleTheme": "gold",
     "thumbScene": "scene_level_04",
-    "summary": "Vaelor's armored Ironclad Bastions march down the Grand Straightaways until the Ivory Rooks unchain their bronze siege culverins.",
+    "summary": "Giant iron golems march down the main avenue toward the city until old Master Torin awakens the stone Rook towers to meet iron with cannon fire.",
     "slides": [
       {
         "scene": "scene_level_04",
@@ -258,8 +254,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "FORTRESS QUARTERMASTER",
-        "caption": "Past the highland stairs stretch the Grand Straightaways — wide sandstone corridors built to let royal artillery command every rank and file without obstruction."
+        "speaker": "THE CITY ROAD",
+        "caption": "Beyond the mountain stairs, the wide stone avenue leads straight to the heart of the city. Autumn leaves drift over an eerie silence."
       },
       {
         "scene": "scene_level_04",
@@ -274,8 +270,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "VAELOR'S VANGUARD",
-        "caption": "The ground shudders beneath Ironclad Bastions — shattered Obsidian Rooks reforged into living siege golems whose molten iron plates shrug off light spears."
+        "speaker": "SCOUT ON THE WALL",
+        "caption": "\"Nothing we throw can dent them!\" Towering iron giants stomp down the avenue, cracking the paving stones and shrugging off every arrow."
       },
       {
         "scene": "scene_level_04",
@@ -290,8 +286,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "MASTER ARTIFICER TORIN",
-        "caption": "\"Roll the Bastion Towers onto the file!\" Carved Ivory Rooks rumble into position at the corridor ends, locking four heavy bronze culverins on the enemy rank."
+        "speaker": "MASTER TORIN",
+        "caption": "\"Then let's give them something their size!\" Old Torin unlocks the heavy Rook towers and rolls them straight onto the road, cannons loaded."
       },
       {
         "scene": "scene_level_04",
@@ -306,8 +302,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "Anchor your Rooks at the ends of long straightaways! Their armor-piercing blasts will blow Vaelor's living keeps back to rubble."
+        "speaker": "MASTER TORIN",
+        "caption": "Thunder rolls down the long straight avenue as the Rooks open fire — proving that these city walls still have teeth."
       }
     ],
     "video": "level_04"
@@ -316,13 +312,13 @@ export const CUTSCENES = {
     "id": "level_05",
     "levelId": 5,
     "chapter": 1,
-    "title": "The Queen's Gambit",
-    "chapterLabel": "LEVEL 5 • THE IVORY RANKS",
+    "title": "The Queen Steps Forward",
+    "chapterLabel": "LEVEL 5 • THE SPIRAL COURT",
     "unlockLevel": 5,
     "musicMode": "battle",
     "particleTheme": "gold",
     "thumbScene": "scene_level_05",
-    "summary": "Under driving rain in the Spiral Court, the obsidian host encircles the inner city until the Ivory Queen claims the center square.",
+    "summary": "Under driving rain, the enemy surrounds the inner courtyard — so Queen Isolde walks straight to the center to draw the storm onto herself.",
     "slides": [
       {
         "scene": "scene_level_05",
@@ -337,8 +333,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "CHRONICLE OF AETHELGARD",
-        "caption": "Black storm clouds swallow the sky above the Royal Spiral Court. Silver rain lashes concentric rings of marble as the obsidian tide closes in from every compass point."
+        "speaker": "NIGHTFALL",
+        "caption": "Cold rain pours over the Spiral Court. Exhausted defenders watch from the windows as dark torches coil closer from every side."
       },
       {
         "scene": "scene_level_05",
@@ -353,8 +349,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "ROYAL GUARD CAPTAIN",
-        "caption": "\"They are flooding every lane of the spiral!\" Footmen, Bastions, and Clerics press inward in lockstep, threatening to drown the inner sanctum under sheer numbers."
+        "speaker": "CITY GUARD",
+        "caption": "\"We're surrounded! There are too many lanes to guard!\" Footmen, giants, and red-lantern healers press inward, trapping the wounded inside."
       },
       {
         "scene": "scene_level_05",
@@ -369,8 +365,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "QUEEN ISOLDE OF THE IVORY COURT",
-        "caption": "\"Then let them gather around the center square.\" Descending onto the heart of the Spiral Court, the Ivory Queen raises her starlight diadem, illuminating every rank, file, and diagonal."
+        "speaker": "QUEEN ISOLDE",
+        "caption": "\"You are not alone.\" Stepping calmly into the center of the rain, Queen Isolde lifts her crown, turning the whole courtyard bright as day."
       },
       {
         "scene": "scene_level_05",
@@ -385,8 +381,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "Command the heart of the spiral with the Queen! Chain her starlight volleys across the wet corridors and break the encirclement before the Citadel gates are exposed."
+        "speaker": "QUEEN ISOLDE",
+        "caption": "\"Every road leads to me now.\" Golden lightning arcs outward in all eight directions — breaking the ring before it can close."
       }
     ],
     "video": "level_05"
@@ -395,13 +391,13 @@ export const CUTSCENES = {
     "id": "level_06",
     "levelId": 6,
     "chapter": 1,
-    "title": "The King's Citadel",
-    "chapterLabel": "LEVEL 6 • CHAPTER I CLIMAX",
+    "title": "The Friend Who Broke His Vow",
+    "chapterLabel": "LEVEL 6 • CHAPTER I FINALE",
     "unlockLevel": 6,
     "musicMode": "boss",
     "particleTheme": "ember",
     "thumbScene": "scene_level_06",
-    "summary": "Vaelor the Oathbreaker storms the Sovereign Courtyard during a raging tempest; the Ivory King steps onto the board to rally every defender.",
+    "summary": "Vaelor — once King Aldric's closest friend — smashes through the palace gate in the storm, forcing the King to leave his throne and stand with his people.",
     "slides": [
       {
         "scene": "scene_level_06",
@@ -416,8 +412,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "CHRONICLE OF AETHELGARD",
-        "caption": "Lightning splits the night above the Ivory Citadel. After five bitter battles, the outer archway cracks under a roaring tempest — Chapter I reaches its reckoning."
+        "speaker": "THE CITADEL GATE",
+        "caption": "Five battles in five days, and the storm still rages. Lightning cracks above the palace gate as the outer stone finally gives way."
       },
       {
         "scene": "scene_level_06",
@@ -432,8 +428,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "VAELOR THE OATHBREAKER",
-        "caption": "\"Walls built on rules crumble the moment someone stops playing by them!\" Vaelor — Malakor’s first traitorous Warlord — shatters the marble arch with a blazing greatsword."
+        "speaker": "VAELOR",
+        "caption": "\"Your rules made you soft, Aldric!\" Vaelor — once the King's own best friend and guard captain — smashes through the arch with a burning sword."
       },
       {
         "scene": "scene_level_06",
@@ -448,8 +444,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "KING ALDRIC OF AETHELGARD",
-        "caption": "\"No monarch hides while his Court bleeds!\" Stepping down from the Sovereign dais, the Ivory King lifts his golden scepter, binding every nearby defender in a radiant aura of valor."
+        "speaker": "KING ALDRIC",
+        "caption": "\"I will not hide behind my people while they bleed for me.\" Leaving the throne behind, King Aldric steps into the rain and raises his golden light."
       },
       {
         "scene": "scene_level_06",
@@ -464,8 +460,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "Place your King beside your strongest Rooks and Queens to supercharge their strikes and royal treasury — break Vaelor the Oathbreaker and save the Ivory Ranks!"
+        "speaker": "KING ALDRIC",
+        "caption": "\"Stand with me, friends — one last time for home!\" With the King beside them, every defender shines brighter against Vaelor's assault."
       }
     ],
     "video": "level_06"
@@ -474,13 +470,13 @@ export const CUTSCENES = {
     "id": "chapter2",
     "levelId": 7,
     "chapter": 2,
-    "title": "Beyond the Sixty-Four",
+    "title": "Into the Cold",
     "chapterLabel": "LEVEL 7 • CHAPTER II OPENING",
     "unlockLevel": 7,
     "musicMode": "prep",
     "particleTheme": "snow",
     "thumbScene": "scene_chapter2_1",
-    "summary": "Beyond Vaelor's defeat lies the frozen abyss of the Glacial Rift, where Arch-Cantor Malyss marches and the Court unearths the ancient Frost Obelisk.",
+    "summary": "Vaelor is defeated, but the march north into the frozen wastes begins — where grieving healer Malyss waits and a mysterious blue crystal wakes beneath the ice.",
     "slides": [
       {
         "scene": "scene_chapter2_1",
@@ -495,8 +491,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "CHRONICLE OF AETHELGARD",
-        "caption": "Vaelor lies defeated behind the Ivory Gates, yet the victory brings no peace. Beyond the sixty-fourth rank, the earth splits open into an endless frozen abyss — the Glacial Rift."
+        "speaker": "THE MARCH NORTH",
+        "caption": "The city survived, yet Aldric finds no joy in defeating an old friend. To end this war for good, the army marches north into the endless ice."
       },
       {
         "scene": "scene_chapter2_1",
@@ -511,8 +507,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "ARCH-CANTOR MALYSS",
-        "caption": "\"Ice preserves the flesh. Rift-fire restores the broken!\" Through the blizzard strides Arch-Cantor Malyss, her crimson lantern knitting shattered Bastions back to life."
+        "speaker": "MALYSS",
+        "caption": "\"I will never watch another soldier die.\" Through the blizzard strides Malyss, a grieving healer using stolen red fire to keep her fallen army walking."
       },
       {
         "scene": "scene_chapter2_2",
@@ -527,8 +523,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "RELIC AWAKENED",
-        "caption": "Against foes who defy the rules of chess, the Accord alone is not enough. Beneath the glacier, your Court unearths the Frost Obelisk — a mythic Relic forged before the Board existed."
+        "speaker": "QUEEN ISOLDE",
+        "caption": "\"What is that beneath the snow?\" As the glacier cracks, a glowing blue crystal rises from the ice — a quiet ancient guardian older than the kingdom."
       },
       {
         "scene": "scene_chapter2_2",
@@ -543,8 +539,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "Plant the Frost Obelisk at icy chokepoints to chill Malyss's relentless columns to a crawl while your Royal Chess pieces shatter them in frozen crossfire!"
+        "speaker": "NEW HOPE",
+        "caption": "Cool blue waves ripple out from the Frost Obelisk, slowing the relentless enemy march. For the first time in days, the soldiers breathe again."
       }
     ],
     "video": "chapter2"
@@ -553,13 +549,13 @@ export const CUTSCENES = {
     "id": "level_08",
     "levelId": 8,
     "chapter": 2,
-    "title": "Frozen Switchback",
-    "chapterLabel": "LEVEL 8 • THE GLACIAL RIFT",
+    "title": "Narrow Ledges",
+    "chapterLabel": "LEVEL 8 • THE FROZEN PASS",
     "unlockLevel": 8,
     "musicMode": "prep",
     "particleTheme": "snow",
     "thumbScene": "scene_level_08",
-    "summary": "Deep in the glacial crevasse, Frost Obelisks anchor tight icy hairpins so Ivory Rooks can harvest slowed columns of Malyss's vanguard.",
+    "summary": "Deep inside an icy canyon, the Frost Obelisk slows Malyss's heavy column at the tight bends so Master Torin's cannons can hold the cliffs.",
     "slides": [
       {
         "scene": "scene_level_08",
@@ -574,8 +570,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "GLACIAL SCOUT CORPS",
-        "caption": "Narrow icy switchbacks carve deep pockets down the walls of the crevasse. Soft snow blankets every square, hiding the sheer drop on either side of the march."
+        "speaker": "THE ICE CANYON",
+        "caption": "The path winds down narrow snow-covered ledges above a sheer drop. Every step is freezing, and the wind cuts straight through armor."
       },
       {
         "scene": "scene_level_08",
@@ -590,8 +586,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "RELIC KEEPER VEYRA",
-        "caption": "\"Every bend is a trap waiting for frost.\" Placing Frost Obelisks inside the tightest hairpin pockets turns the mountain’s own cold into a weapon against the Rift."
+        "speaker": "QUEEN ISOLDE",
+        "caption": "\"We don't have to fight the cold — we can let it help us.\" Inside the tightest bends, the Frost Obelisk hums softly and blankets the stone in frost."
       },
       {
         "scene": "scene_level_08",
@@ -606,8 +602,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "ARCH-CANTOR'S VANGUARD",
-        "caption": "As Malyss's Footmen and Ironclad Bastions round the frozen turn, crystalline chill encases their joints — slowing their dread march beneath the waiting cliffside battlements."
+        "speaker": "THE SLOWED MARCH",
+        "caption": "As Malyss's soldiers round the corner, ice creeps up their boots and shields, dragging their unstoppable charge down to a heavy crawl."
       },
       {
         "scene": "scene_level_08",
@@ -622,8 +618,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "Pair Frost Obelisks inside the switchbacks with elevated Rooks and Queens — freeze the column in place and bring down warm golden thunder!"
+        "speaker": "MASTER TORIN",
+        "caption": "\"Hold them right there!\" From the snowy cliffs above, Torin's Rooks answer the blue chill with warm orange cannon fire."
       }
     ],
     "video": "level_08"
@@ -632,13 +628,13 @@ export const CUTSCENES = {
     "id": "level_09",
     "levelId": 9,
     "chapter": 2,
-    "title": "Cavalry Crossing",
-    "chapterLabel": "LEVEL 9 • THE GLACIAL RIFT",
+    "title": "Blind in the Blizzard",
+    "chapterLabel": "LEVEL 9 • THE TWIN RAVINES",
     "unlockLevel": 9,
     "musicMode": "battle",
     "particleTheme": "snow",
     "thumbScene": "scene_level_09",
-    "summary": "A howling blizzard blinds twin frost canyons while Knights vault from King-buffed ridges to intercept Shadow Charger stampedes below.",
+    "summary": "A blinding whiteout swallows the twin canyons as dark riders ambush from the caves, until King Aldric becomes a golden beacon for Rowan's Knights.",
     "slides": [
       {
         "scene": "scene_level_09",
@@ -653,8 +649,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "CHRONICLE OF AETHELGARD",
-        "caption": "A vicious blizzard tears across the Glacial Rift, carving twin narrow ravines between towering ridges of ice. Visibility drops to a spear’s length as iron hooves echo through the gale."
+        "speaker": "THE WHITEOUT",
+        "caption": "A fierce blizzard swallows the twin ravines. You can barely see two paces ahead — only the howling wind and the echo of iron hooves."
       },
       {
         "scene": "scene_level_09",
@@ -669,8 +665,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "ROYAL CAVALRY WATCH",
-        "caption": "\"They are splitting down both ravines!\" Packs of Shadow Chargers burst from the glowing cavern mouths, eyes burning crimson as they race through both canyons at once."
+        "speaker": "CAPTAIN ROWAN",
+        "caption": "\"Ambush! Both canyons at once!\" Dark riders burst out of the glowing ice caves, racing down both trails to cut off the army from behind."
       },
       {
         "scene": "scene_level_09",
@@ -685,8 +681,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "KING ALDRIC OF AETHELGARD",
-        "caption": "\"Hold the high ground, Knights of Aethelgard!\" Standing upon the central icy precipice, the Ivory King ignites his golden rallying beacon, guiding his warhorses through the storm."
+        "speaker": "KING ALDRIC",
+        "caption": "\"Follow my light, Rowan!\" Climbing the icy ridge between the ravines, Aldric lifts a warm golden glow that cuts straight through the storm."
       },
       {
         "scene": "scene_level_09",
@@ -701,8 +697,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "Station Knights beside a buffing King on the elevated ridges to fork both frost canyons simultaneously — break the Charger stampede before it clears the pass!"
+        "speaker": "CAPTAIN ROWAN",
+        "caption": "\"For the King!\" Trusting Aldric's beacon, the White Knights leap blindly off the cliff into both canyons to stop the stampede."
       }
     ],
     "video": "level_09"
@@ -711,13 +707,13 @@ export const CUTSCENES = {
     "id": "level_10",
     "levelId": 10,
     "chapter": 2,
-    "title": "Cathedral of Rays",
-    "chapterLabel": "LEVEL 10 • THE GLACIAL RIFT",
+    "title": "The Glass Cathedral",
+    "chapterLabel": "LEVEL 10 • THE FROZEN HALLS",
     "unlockLevel": 10,
     "musicMode": "prep",
     "particleTheme": "snow",
     "thumbScene": "scene_level_10",
-    "summary": "Beneath translucent ice vaults where aurora light refracts into golden prisms, Bishops and Queens carve diagonal crossfire through Malyss's iron ranks.",
+    "summary": "When the blizzard clears, a ruined ice cathedral shines with rainbow light — and Sister Elena and Queen Isolde refuse to let Malyss's red lanterns stain it.",
     "slides": [
       {
         "scene": "scene_level_10",
@@ -732,8 +728,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "CHRONICLE OF AETHELGARD",
-        "caption": "Suddenly the blizzard parts. Before the Court rises the Cathedral of Rays — an ancient ruined basilica whose translucent ice arches bend starlight into luminous prisms."
+        "speaker": "AFTER THE STORM",
+        "caption": "At last the blizzard parts. Ahead stands a breathless sight — a forgotten cathedral carved from clear blue ice, filled with soft rainbow light."
       },
       {
         "scene": "scene_level_10",
@@ -748,8 +744,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "PRELATE SERAPHINA",
-        "caption": "\"Malyss’s cantors dare bring Rift-fire into the house of light.\" Along the lower colonnades march armored Bastions and crimson-lantern Clerics, staining the clear ice red."
+        "speaker": "SISTER ELENA",
+        "caption": "\"She's turning even this quiet place red...\" Down the glass stairs march Malyss's hooded healers, staining the clear ice with angry crimson light."
       },
       {
         "scene": "scene_level_10",
@@ -764,8 +760,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "QUEEN ISOLDE OF THE IVORY COURT",
-        "caption": "\"Every diagonal here is a lens.\" Raising her staff beside a choir of Ivory Bishops, the Queen channels the cathedral’s prismatic light into blazing piercing beams."
+        "speaker": "QUEEN ISOLDE",
+        "caption": "\"Then let's remind her what real light feels like.\" Standing beside Elena and the Bishops, Isolde gathers the cathedral's falling starlight."
       },
       {
         "scene": "scene_level_10",
@@ -780,8 +776,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "Claim the grand diagonal colonnades with Bishops and Queens! Let refracted solar rays melt Malyss's iron armor and silence her cantors in a blaze of light."
+        "speaker": "THE HOUSE OF LIGHT",
+        "caption": "Bright beams cross the frozen arches, shattering the red lanterns in a shower of sparkling frost and golden warmth."
       }
     ],
     "video": "level_10"
@@ -790,13 +786,13 @@ export const CUTSCENES = {
     "id": "level_11",
     "levelId": 11,
     "chapter": 2,
-    "title": "Iron Ramparts",
-    "chapterLabel": "LEVEL 11 • THE GLACIAL RIFT",
+    "title": "Holding the Trenches",
+    "chapterLabel": "LEVEL 11 • THE FROZEN WALL",
     "unlockLevel": 11,
     "musicMode": "battle",
     "particleTheme": "snow",
     "thumbScene": "scene_level_11",
-    "summary": "In snowbound perimeter trenches outside Malyss's citadel, Ivory Rooks dig in for a thunderous artillery duel against endless Bastion columns.",
+    "summary": "Frostbitten and exhausted in the snow trenches outside Malyss's stronghold, Master Torin's Rook crews hold one more night against a wall of iron.",
     "slides": [
       {
         "scene": "scene_level_11",
@@ -811,8 +807,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "FORTRESS QUARTERMASTER",
-        "caption": "Beyond the ice cathedral lie the Iron Ramparts — frozen trenches and broken obsidian walls guarding the final approach to Arch-Cantor Malyss’s monoliths."
+        "speaker": "THE OUTER TRENCHES",
+        "caption": "Only one frozen wall separates the army from Malyss's sea fortress. Small orange fires flicker along the trenches as snow falls through the dusk."
       },
       {
         "scene": "scene_level_11",
@@ -827,8 +823,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "ARCH-CANTOR'S LEGION",
-        "caption": "Row upon row of Ironclad Bastions march shoulder-to-shoulder across the snowfield, flanked by chanting Clerics determined to grind the royal trenches into dust."
+        "speaker": "THE IRON WALL",
+        "caption": "Out of the gloom marches a solid wall of armored giants, shoulder to shoulder, determined to bury the tired defenders under steel."
       },
       {
         "scene": "scene_level_11",
@@ -843,8 +839,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "MASTER ARTIFICER TORIN",
-        "caption": "\"Elevate the culverins and hold the straight files!\" Anchored atop the frozen ridge, heavy Ivory Rook batteries ignite their braziers and sight down the perimeter corridors."
+        "speaker": "MASTER TORIN",
+        "caption": "\"Hands warm on the iron, lads — one more night!\" Frostbitten and weary, Torin's Rook crews light the fuses and brace along the snow ridge."
       },
       {
         "scene": "scene_level_11",
@@ -859,8 +855,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "Build an unbreakable Rook and Frost Obelisk fireline along the ramparts! Hold the trenches through every iron wave to force the gates of the Twin Monoliths."
+        "speaker": "MASTER TORIN",
+        "caption": "Blazing shells arc across the twilight snow, lighting up the dark sky as the trenches refuse to break."
       }
     ],
     "video": "level_11"
@@ -869,13 +865,13 @@ export const CUTSCENES = {
     "id": "level_12",
     "levelId": 12,
     "chapter": 2,
-    "title": "The Twin Monoliths",
-    "chapterLabel": "LEVEL 12 • CHAPTER II CLIMAX",
+    "title": "The Healer's Grief",
+    "chapterLabel": "LEVEL 12 • CHAPTER II FINALE",
     "unlockLevel": 12,
     "musicMode": "boss",
     "particleTheme": "snow",
     "thumbScene": "scene_level_12",
-    "summary": "At the Glacial Rift's heart, Arch-Cantor Malyss unleashes her full necromantic host across two frozen island monoliths against the united Court and Relics.",
+    "summary": "Between two frozen sea islands, Malyss pours everything she has into keeping her soldiers from falling — until Aldric and Isolde help them finally rest.",
     "slides": [
       {
         "scene": "scene_level_12",
@@ -890,8 +886,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "CHRONICLE OF AETHELGARD",
-        "caption": "At the frozen edge of the Rift rise the Twin Monoliths — two colossal spires of ancient ice linked by narrow chessboard causeways above a churning arctic sea."
+        "speaker": "THE FROZEN SEA",
+        "caption": "At the edge of the world rise two jagged islands of ice, linked only by narrow stone bridges above crashing dark waves."
       },
       {
         "scene": "scene_level_12",
@@ -906,8 +902,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "ARCH-CANTOR MALYSS",
-        "caption": "\"Your Relics chill the body, Ivory Sovereign — my flame denies death itself!\" Raising her blazing ember-lantern, Malyss weaves crimson life-threads into towering Warlords."
+        "speaker": "MALYSS",
+        "caption": "\"I won't let you take them from me too!\" With trembling hands, Malyss pours all her burning red fire into the warriors crossing the bridge."
       },
       {
         "scene": "scene_level_12",
@@ -922,8 +918,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "QUEEN ISOLDE OF THE IVORY COURT",
-        "caption": "\"Then we break the lantern and the ice together!\" On the eastern monolith, the Ivory King and Queen ignite twin Frost Obelisks, answering Malyss’s crimson fire with starlight and rime."
+        "speaker": "QUEEN ISOLDE",
+        "caption": "\"This isn't saving them, Malyss — it's hurting them.\" On the far peak, Aldric and Isolde awaken the Frost Obelisks with heavy hearts."
       },
       {
         "scene": "scene_level_12",
@@ -938,8 +934,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "Crown both frozen islands with Queens, a King, and Frost Obelisks! Shatter Arch-Cantor Malyss's healing armada and open the bridge to the Crimson Citadel!"
+        "speaker": "BREAKING THE SPELL",
+        "caption": "Golden light and blue frost collide with Malyss's crimson fire in midair. Shatter her lantern so the north — and the fallen — can finally find peace."
       }
     ],
     "video": "level_12"
@@ -948,13 +944,13 @@ export const CUTSCENES = {
     "id": "chapter3",
     "levelId": 13,
     "chapter": 3,
-    "title": "Ember Gauntlet",
+    "title": "Where Snow Turns to Ash",
     "chapterLabel": "LEVEL 13 • CHAPTER III OPENING",
     "unlockLevel": 13,
     "musicMode": "boss",
     "particleTheme": "ember",
     "thumbScene": "scene_chapter3_1",
-    "summary": "Beyond the shattered Glacial Rift rises the volcanic Crimson Citadel, where Malakor greets the Ivory Court across the scorched Ember Gauntlet.",
+    "summary": "Beyond the melting snow rises Malakor's volcanic fortress — and the Black King steps onto the burning wall to face his brother at last.",
     "slides": [
       {
         "scene": "scene_chapter3_1",
@@ -969,8 +965,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "CHRONICLE OF AETHELGARD",
-        "caption": "Arch-Cantor Malyss is vanquished and the blizzard breaks behind you. Ahead, the sky bleeds volcanic scarlet as grey ash drifts down onto charred basalt squares."
+        "speaker": "THE BORDER OF FIRE",
+        "caption": "Malyss's lantern has gone dark, and the blizzard dies behind them. Ahead, soft snow turns to grey ash over cracked, glowing stone."
       },
       {
         "scene": "scene_chapter3_1",
@@ -985,8 +981,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "CHRONICLE OF AETHELGARD",
-        "caption": "Across the lava chasm looms the Crimson Citadel — a jagged obsidian fortress veined with flowing magma, built by Malakor upon the shattered rim of the world."
+        "speaker": "THE CRIMSON CITADEL",
+        "caption": "Across the chasm looms Malakor's fortress — black towers bleeding rivers of lava into the dark, built on the very edge of the world."
       },
       {
         "scene": "scene_chapter3_1",
@@ -1001,8 +997,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "MALAKOR, THE UNBOUND KING",
-        "caption": "\"So the Ivory Court dares cross into my dominion!\" High upon the flaming rampart, Malakor lifts his Rift-forged greatsword, his molten crown burning like a fallen star."
+        "speaker": "MALAKOR",
+        "caption": "\"You came all this way just to stop me, Aldric?\" High on the burning wall, Malakor raises his flaming blade — no longer the brother Aldric knew."
       },
       {
         "scene": "scene_chapter3_1",
@@ -1017,8 +1013,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "Enter the Ember Gauntlet! Anchor Frost Obelisks in the scorching hairpins and unleash Rooks, Bishops, and Queens — the road to Malakor’s throne begins here."
+        "speaker": "NO TURNING BACK",
+        "caption": "Carrying blue frost and tattered white banners onto the scorching bridge, the army steps into the heat. The road home goes straight through here."
       }
     ],
     "video": "chapter3"
@@ -1027,13 +1023,13 @@ export const CUTSCENES = {
     "id": "level_14",
     "levelId": 14,
     "chapter": 3,
-    "title": "Obsidian Labyrinth",
-    "chapterLabel": "LEVEL 14 • THE CRIMSON CITADEL",
+    "title": "Heart of the Maze",
+    "chapterLabel": "LEVEL 14 • THE LAVA RINGS",
     "unlockLevel": 14,
     "musicMode": "battle",
     "particleTheme": "ember",
     "thumbScene": "scene_level_14",
-    "summary": "Twin volcanic chessboard rings spiral around a central magma sanctum where the Ivory King, Queen, and Frost Obelisk hold the high core.",
+    "summary": "Inside the fortress, dark armies circle over rivers of lava — while Aldric and Isolde plant a cool blue Frost Obelisk right at the center.",
     "slides": [
       {
         "scene": "scene_level_14",
@@ -1048,8 +1044,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "CHRONICLE OF AETHELGARD",
-        "caption": "Inside the outer fortress walls lies the Obsidian Labyrinth — concentric volcanic chess rings suspended over glowing magma chasms that spiral endlessly toward a single raised vault."
+        "speaker": "INSIDE THE WALLS",
+        "caption": "Past the outer gate, rings of dark stone coil above a glowing pit of lava. Every breath tastes of smoke and hot iron."
       },
       {
         "scene": "scene_level_14",
@@ -1064,8 +1060,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "CITADEL WATCH",
-        "caption": "From every tunnel mouth march relentless obsidian phalanxes and heavy Bastions, winding around the fiery rings to crush whoever dares hold the central stone."
+        "speaker": "THE CLOSING RING",
+        "caption": "Malakor's troops pour out of the side tunnels, circling inward in endless rows to crush anyone brave enough to hold the center."
       },
       {
         "scene": "scene_level_14",
@@ -1080,8 +1076,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "KING ALDRIC OF AETHELGARD",
-        "caption": "\"Claim the heart of the maze and turn their own spiral against them!\" At the central dais, the Ivory King and Queen raise a blazing cyan Frost Obelisk amid the volcanic heat."
+        "speaker": "KING ALDRIC",
+        "caption": "\"Even in the fire, we bring the cold with us.\" At the heart of the maze, Aldric and Isolde raise a glowing Frost Obelisk as cool steam rises."
       },
       {
         "scene": "scene_level_14",
@@ -1096,8 +1092,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "Fortify the central pocket with your King, Queens, Rooks, and Frost Obelisks! Every coiled lane passes beneath your crossfire — break the labyrinth's guard!"
+        "speaker": "FIRE AND ICE",
+        "caption": "Blue frost and golden light spill outward from the center stone, turning Malakor's own trap into his undoing."
       }
     ],
     "video": "level_14"
@@ -1106,13 +1102,13 @@ export const CUTSCENES = {
     "id": "level_15",
     "levelId": 15,
     "chapter": 3,
-    "title": "Cleric's Conclave",
-    "chapterLabel": "LEVEL 15 • THE CRIMSON CITADEL",
+    "title": "The Last Vigil",
+    "chapterLabel": "LEVEL 15 • THE HALL OF ASH",
     "unlockLevel": 15,
     "musicMode": "battle",
     "particleTheme": "ember",
     "thumbScene": "scene_level_15",
-    "summary": "Inside the ash-filled Blighted Cloister, surviving crimson Clerics weave an unbreakable healing chorus until Bishops and Queens shatter their ritual.",
+    "summary": "In an ash-choked hall, Malyss's surviving followers weave one final healing circle — and Sister Elena steps forward with sorrow to end their vigil.",
     "slides": [
       {
         "scene": "scene_level_15",
@@ -1127,8 +1123,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "CHRONICLE OF AETHELGARD",
-        "caption": "Past the labyrinth yawns the Blighted Cloister — soot-blackened gothic arches choked with drifting volcanic ash where Malyss’s surviving disciples have gathered for a final rite."
+        "speaker": "THE QUIET HALL",
+        "caption": "Deeper inside lies a blackened stone hall where ash falls like slow grey snow. Soft, mournful chanting echoes off the cracked pillars."
       },
       {
         "scene": "scene_level_15",
@@ -1143,8 +1139,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "THE BLIGHTED CONCLAVE",
-        "caption": "Standing shoulder-to-shoulder, rows of hooded Clerics raise crimson lanterns in unison — weaving glowing scarlet webs that render their armored Bastions nearly immortal."
+        "speaker": "THE LOST FOLLOWERS",
+        "caption": "Malyss's last healers stand in a tight ring, refusing to let go. Red threads jump from lantern to lantern, keeping their armored guards upright."
       },
       {
         "scene": "scene_level_15",
@@ -1159,8 +1155,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "PRELATE SERAPHINA",
-        "caption": "\"No false flame endures true dawn!\" Advancing onto the marble dais, the Ivory Queen and her Archbishops aim piercing solar beams straight through the cloister diagonals."
+        "speaker": "SISTER ELENA",
+        "caption": "\"She's gone, my friends. Let go of the fire.\" With quiet sorrow, Elena steps beside the Queen and lifts her sunlit staff."
       },
       {
         "scene": "scene_level_15",
@@ -1175,8 +1171,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "Bring piercing Bishops, Frost Obelisks, and concentrated Queen-Rook bursts! Break the Cleric conclave quickly before their synchronized healing outpaces your line."
+        "speaker": "SILENCING THE HALL",
+        "caption": "Clean golden rays cut the red threads one by one, breaking the spell and opening the final doorway toward the inner keep."
       }
     ],
     "video": "level_15"
@@ -1185,13 +1181,13 @@ export const CUTSCENES = {
     "id": "level_16",
     "levelId": 16,
     "chapter": 3,
-    "title": "Castle Perimeter",
-    "chapterLabel": "LEVEL 16 • THE CRIMSON CITADEL",
+    "title": "Across the Burning Moat",
+    "chapterLabel": "LEVEL 16 • THE INNER KEEP",
     "unlockLevel": 16,
     "musicMode": "battle",
     "particleTheme": "ember",
     "thumbScene": "scene_level_16",
-    "summary": "Molten lava moats guard the inner volcanic keep as the Court constructs a layered Rook and Frost Obelisk killbox against a swarming perimeter siege.",
+    "summary": "A river of lava rings the inner keep as Malakor's army storms the outer wall — met head-on by Master Torin's Rooks and glowing Frost Obelisks.",
     "slides": [
       {
         "scene": "scene_level_16",
@@ -1206,8 +1202,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "FORTRESS QUARTERMASTER",
-        "caption": "Only the inner keep stands between the Court and Malakor’s throne. A blazing river of molten lava rings the central stronghold, bridged by treacherous outer battlements."
+        "speaker": "THE INNER KEEP",
+        "caption": "Only one stronghold stands below the volcano's peak — an island of dark stone ringed by a glowing moat of liquid fire."
       },
       {
         "scene": "scene_level_16",
@@ -1222,8 +1218,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "CITADEL WATCH",
-        "caption": "Obsidian legions swarm across the outer battlements with ladders and siege fire, racing around the perimeter to force the drawbridge straight into the keep’s heart."
+        "speaker": "THE SIEGE",
+        "caption": "Malakor throws everything he has left at the outer walls — ladders, torches, and wave after wave racing toward the narrow drawbridge."
       },
       {
         "scene": "scene_level_16",
@@ -1238,8 +1234,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "MASTER ARTIFICER TORIN",
-        "caption": "\"Let them march the perimeter — they’ll meet our killbox at the moat!\" Inside the inner courtyard, layered Ivory Rooks and glowing cyan Frost Obelisks lock onto every causeway."
+        "speaker": "MASTER TORIN",
+        "caption": "\"Let 'em run the wall — we'll meet 'em at the bridge!\" Inside the courtyard, Torin's Rooks and twin Frost Obelisks lock onto every crossing."
       },
       {
         "scene": "scene_level_16",
@@ -1254,8 +1250,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "Layer heavy Rooks and Frost Obelisks at the core keep! Crush the perimeter waves before the obsidian host breaks across the throne moat."
+        "speaker": "HOLDING THE MOAT",
+        "caption": "Blue frost cools the scorching bridges while golden cannon fire clears the walls. One more climb, and the throne is in sight."
       }
     ],
     "video": "level_16"
@@ -1264,13 +1260,13 @@ export const CUTSCENES = {
     "id": "level_17",
     "levelId": 17,
     "chapter": 3,
-    "title": "The Dread March",
-    "chapterLabel": "LEVEL 17 • THE CRIMSON CITADEL",
+    "title": "Side by Side",
+    "chapterLabel": "LEVEL 17 • THE FINAL RIDGE",
     "unlockLevel": 17,
     "musicMode": "boss",
     "particleTheme": "ember",
     "thumbScene": "scene_level_17",
-    "summary": "Beneath blood-red lightning on the staggered caldera battlements, the entire Royal Set and Frost Relics stand united against Malakor's royal guard.",
+    "summary": "Under red lightning on the final mountain steps, every friend from the journey — Pawns, Knights, Bishops, Rooks, Queen, King, and Frost Obelisk — stands together.",
     "slides": [
       {
         "scene": "scene_level_17",
@@ -1285,8 +1281,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "CHRONICLE OF AETHELGARD",
-        "caption": "Crimson lightning tears the ash-choked sky above the volcanic summit. The staggered ramparts climb directly toward Malakor’s citadel — one final ridge before the Throne of Ash."
+        "speaker": "THE LAST CLIMB",
+        "caption": "Red lightning tears the sky above the mountain peak. Steep stone steps wind straight up toward Malakor's burning crown."
       },
       {
         "scene": "scene_level_17",
@@ -1301,8 +1297,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "MALAKOR'S ROYAL GUARD",
-        "caption": "Malakor unleashes his personal Warlord guard — an unbroken river of horned titans, Bastions, and Clerics climbing every rank of the mountain in a deafening Dread March."
+        "speaker": "THE ROYAL GUARD",
+        "caption": "Malakor sends his fiercest giants pouring down the stairs — an unbroken river of horned warriors, steel, and flame."
       },
       {
         "scene": "scene_level_17",
@@ -1317,8 +1313,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "KING ALDRIC OF AETHELGARD",
-        "caption": "\"Pawns, Knights, Bishops, Rooks, Queen, and Relic — stand together!\" Along the upper battlement, the complete Ivory Court locks ranks beside a towering radiant Frost Obelisk."
+        "speaker": "KING ALDRIC",
+        "caption": "\"Look how far we've come together.\" Pawns, Knights, Bishops, Rooks, the Frost Obelisk, and Isolde lock shields on the ridge. Not one steps back."
       },
       {
         "scene": "scene_level_17",
@@ -1333,8 +1329,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "Only complete synergy between Frost Obelisks, Bishops, Rooks, Knights, Queens, and the King can halt the Dread March — break Malakor's guard and claim the summit!"
+        "speaker": "ALL TOGETHER",
+        "caption": "Every lesson, every sacrifice, and every friend answers the storm as one. Break through the ridge and reach the summit!"
       }
     ],
     "video": "level_17"
@@ -1343,13 +1339,13 @@ export const CUTSCENES = {
     "id": "level_18",
     "levelId": 18,
     "chapter": 3,
-    "title": "Crown of Ash",
+    "title": "Brother Against Brother",
     "chapterLabel": "LEVEL 18 • GRAND FINALE",
     "unlockLevel": 18,
     "musicMode": "boss",
     "particleTheme": "ember",
     "thumbScene": "scene_level_18",
-    "summary": "Upon the cracked sixty-fourth square over magma, Malakor the Unbound King descends for the final gambit against the Ivory Sovereign and Relics.",
+    "summary": "On the cracked chessboard high above the volcano, Malakor confronts his brother Aldric for the final move that will decide the fate of their home.",
     "slides": [
       {
         "scene": "scene_level_18",
@@ -1364,8 +1360,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "CHRONICLE OF AETHELGARD",
-        "caption": "At the summit of the world lies the fractured Royal Board suspended above an erupting caldera. Above it swirls the bleeding Crimson Rift — and beneath it waits the final checkmate."
+        "speaker": "THE SUMMIT",
+        "caption": "At the top of the world hangs the last cracked chessboard, glowing red above an erupting volcano. There is nowhere left to run."
       },
       {
         "scene": "scene_level_18",
@@ -1380,8 +1376,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "MALAKOR, THE UNBOUND KING",
-        "caption": "\"I broke the Board to rule without limit! Come, Ivory Sovereign — show me your final move!\" Malakor steps onto the blazing tiles, his molten crown scorching the air itself."
+        "speaker": "MALAKOR",
+        "caption": "\"You chose the rules over your own brother, Aldric. Now show me your final move!\" Malakor steps onto the stone, his crown blazing with anger."
       },
       {
         "scene": "scene_level_18",
@@ -1396,8 +1392,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "QUEEN ISOLDE & KING ALDRIC",
-        "caption": "\"The Accord lives in every square we defended!\" Side by side, the Ivory King and Queen raise radiant golden blades amid glowing cyan Frost Obelisks and promoted Royal defenders."
+        "speaker": "KING ALDRIC & QUEEN ISOLDE",
+        "caption": "\"We didn't fight for rules — we fought for the people we love.\" Side by side, Aldric and Isolde raise their blades among their friends."
       },
       {
         "scene": "scene_level_18",
@@ -1412,8 +1408,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "ROYAL VANGUARD DISPATCH",
-        "caption": "Marshal every promoted piece and Relic across all twelve siege waves! Break Malakor's Warlord armada, shatter the Crown of Ash, and seal the Rift forever!"
+        "speaker": "THE FINAL MOVE",
+        "caption": "Golden light and blue frost surge forward against the fire. End Malakor's war, close the burning sky, and bring everyone home."
       }
     ],
     "video": "level_18"
@@ -1422,13 +1418,13 @@ export const CUTSCENES = {
     "id": "epilogue",
     "levelId": 19,
     "chapter": 3,
-    "title": "Checkmate & Dawn",
-    "chapterLabel": "EPILOGUE • THE ACCORD RESTORED",
+    "title": "Coming Home",
+    "chapterLabel": "EPILOGUE • A NEW MORNING",
     "unlockLevel": 19,
     "musicMode": "prep",
     "particleTheme": "dawn",
     "thumbScene": "scene_epilogue_1",
-    "summary": "Malakor's broken crown cools to stone as golden dawn seals the Crimson Rift and Chess and Relic unite to guard the Sixty-Four Squares.",
+    "summary": "Malakor's broken crown cools to quiet stone as sunrise heals the sky and Aldric, Isolde, and the Frost Obelisk watch over a peaceful home.",
     "slides": [
       {
         "scene": "scene_epilogue_1",
@@ -1443,8 +1439,8 @@ export const CUTSCENES = {
           "y0": 0.6,
           "y1": -0.8
         },
-        "speaker": "CHRONICLE OF AETHELGARD",
-        "caption": "Checkmate. Upon the quiet marble terrace lies Malakor’s shattered Black Crown, its stolen Rift-fire fading to cold dark stone as the last ember drifts away on the morning breeze."
+        "speaker": "QUIET AT LAST",
+        "caption": "Checkmate. On the sunlit marble lies Malakor's broken crown, its last angry ember fading into a soft wisp of morning smoke."
       },
       {
         "scene": "scene_epilogue_1",
@@ -1459,8 +1455,8 @@ export const CUTSCENES = {
           "y0": -0.8,
           "y1": 0.8
         },
-        "speaker": "CHRONICLE OF AETHELGARD",
-        "caption": "Far across the horizon, the bleeding scar of the Crimson Rift folds shut in a flood of sunrise gold. Warm morning light washes back over the Ivory Ranks and the melting glaciers."
+        "speaker": "SUNRISE",
+        "caption": "Far across the mountains, the red scar in the sky closes in warm morning gold — bringing sunlight back to the green valleys and melting snow."
       },
       {
         "scene": "scene_epilogue_1",
@@ -1475,8 +1471,8 @@ export const CUTSCENES = {
           "y0": 1.0,
           "y1": -1.2
         },
-        "speaker": "KING ALDRIC OF AETHELGARD",
-        "caption": "\"Never again shall Aethelgard stand divided.\" Beside the Ivory King and Queen pulses the peaceful blue Frost Obelisk — Chess and Relic bound together in a stronger Accord."
+        "speaker": "KING ALDRIC",
+        "caption": "\"We made it home.\" On the warm balcony, Aldric and Isolde lower their swords beside the glowing blue crystal — guardians of a healed world."
       },
       {
         "scene": "scene_prologue_1",
@@ -1491,8 +1487,8 @@ export const CUTSCENES = {
           "y0": -0.6,
           "y1": 0.6
         },
-        "speaker": "CHRONICLE OF AETHELGARD",
-        "caption": "The Sixty-Four Squares endure in peace, their silent sentinels watchful at the edge of the world. Thank you for defending Aethelgard, Grand Sovereign of TowerDeChess!"
+        "speaker": "THANK YOU FOR PLAYING",
+        "caption": "Peace returns to the board — saved not by crowns alone, but by every brave piece that stood its ground. Thank you for playing TowerDeChess."
       }
     ],
     "video": "epilogue"
@@ -1533,38 +1529,38 @@ export const VILLAINS = [
   {
     id: 'vaelor',
     name: 'Vaelor the Oathbreaker',
-    title: 'First Warlord of the Breach',
+    title: 'Former Captain of the Guard',
     chapter: 1,
     bossLevel: 6,
     sprite: 'enemy_warlord',
     scene: 'scene_prologue_2',
-    quote: '"Walls built on rules crumble the moment someone stops playing by them."',
-    lore: 'Once the proud Obsidian Rook-Captain sworn to guard the border under the Accord of Sixty-Four, Vaelor was the first general to shatter his oath. Leading the vanguard into the Ivory Ranks, he marched straight over the marble watchtowers toward the King’s Citadel.',
-    tactic: 'Commands heavy Ironclad Bastions and Blighted Clerics at Level 6. Bring King-buffed Rooks and Bishops to shatter his guard.',
+    quote: '"Your rules made you soft, Aldric. Strength is the only law that lasts."',
+    lore: 'Once King Aldric\'s closest friend and trusted guard captain, Vaelor grew bitter believing mercy made the kingdom weak. When Malakor rebelled, Vaelor was the first to break his vow and march his armored legion straight to the palace gates.',
+    tactic: 'Leads heavy Ironclad Bastions and healers at Level 6. Pair King-boosted Rooks and Bishops to crack his armor.',
   },
   {
     id: 'malyss',
-    name: 'Arch-Cantor Malyss',
-    title: 'Matriarch of the Blighted Conclave',
+    name: 'Malyss of the Cold',
+    title: 'The Grieving Healer',
     chapter: 2,
     bossLevel: 12,
     sprite: 'enemy_cleric',
     scene: 'scene_chapter2_1',
-    quote: '"Ice preserves the flesh. Rift-fire restores the broken. March forever!"',
-    lore: 'A fallen Obsidian Bishop who drank from the frozen Rift-fire at the edge of the world. Malyss twisted sacred restoration into necromantic dark-mending, leading endless columns of healed Bastions across the Glacial Rift toward the Twin Monoliths.',
-    tactic: 'Empowers relentless Cleric healing packs across Chapter II. Pair Frost Obelisk chill with piercing Bishops and Queen volleys.',
+    quote: '"I will never watch another soldier die. Rise again!"',
+    lore: 'A once-kind healer who lost everyone she tried to save during the first border battles. Consumed by grief, she turned to Malakor\'s red fire to stitch her fallen soldiers back together — refusing to let them rest in the frozen north.',
+    tactic: 'Commands relentless healing packs across Chapter II. Slow her column with Frost Obelisks and burst down healers with Bishops and Queens.',
   },
   {
     id: 'malakor',
-    name: 'Malakor, the Unbound King',
-    title: 'Architect of the Shattering',
+    name: 'Malakor, the Fallen King',
+    title: 'Aldric\'s Estranged Brother',
     chapter: 3,
     bossLevel: 18,
     sprite: 'enemy_warlord',
     scene: 'scene_chapter3_1',
-    quote: '"I broke the Board to rule without limit. Come, Ivory Sovereign — show me your final move."',
-    lore: 'The Obsidian Monarch who shattered his own Black Crown against the Edge of the World, ripping open the Rift beyond the Sixty-Four Squares. His molten crown burns with stolen starlight, and whenever wounded in battle he tears open mini-rifts to summon fresh Footmen directly onto the road.',
-    tactic: 'Commands the 12-wave Warlord armada at Level 18 (Crown of Ash). Marshal Tier 3 Queens, Rooks, Bishops, Frost Obelisks, and a central King.',
+    quote: '"You chose the rules over your own brother, Aldric. Show me your final move!"',
+    lore: 'Once the proud Black King who ruled in peace beside his brother Aldric. Resentment and pride slowly drove him to shatter his own crown and unleash the volcanic fire beneath the board, determined to rule without limits or fairness.',
+    tactic: 'Leads the 12-wave finale at Level 18. Combine upgraded Queens, Rooks, Bishops, Frost Obelisks, and your King to end his march.',
   },
 ];
 
@@ -1576,49 +1572,49 @@ export const CHAPTER_BOSS_BY_LEVEL = {
 
 export const ENEMY_LORE = {
   footman: {
-    epithet: 'The Forsworn Rank',
+    epithet: 'Fallen Foot Soldiers',
     story:
-      'Once disciplined obsidian pawns sworn to earn promotion with honor. When Malakor shattered the Accord, their oaths burned to ash — leaving hollow stone soldiers driven forward by crimson Rift-fire behind their visors.',
+      'Once proud Black Pawns who fought with honor. After Malakor broke his crown, dark embers filled their empty visors, driving them forward without fear or rest.',
   },
   lancer: {
-    epithet: 'The Bridleless Steeds',
+    epithet: 'Wild Shadow Riders',
     story:
-      'Armored dark warhorses unchained from the sacred L-jump law. Wild, spiked, and blazingly fast, they gallop straight down uncovered lanes to punish any corner left unguarded.',
+      'Dark warhorses that abandoned the Knight\'s noble leap to charge recklessly down straight roads. Fast and dangerous if any corner is left unguarded.',
   },
   bastion: {
-    epithet: 'The Hollow Keeps',
+    epithet: 'Iron Siege Giants',
     story:
-      'Living wreckage of shattered Obsidian Rooks forged into stomping siege golems. Their molten-veined iron plates shrug off nearly half of all strikes unless sundered by Bishops or shelled by Rooks.',
+      'Shattered fortress stones forged into heavy walking giants. Their thick iron plates shrug off light hits until cracked open by Bishops or Rooks.',
   },
   cleric: {
-    epithet: 'The Rift Cantors',
+    epithet: 'Red-Lantern Healers',
     story:
-      'Disciples of Arch-Cantor Malyss carrying ember lanterns of corrupted light. Too fragile to breach alone, they chant dark litanies that knit cracked obsidian armor back together mid-march.',
+      'Followers of Malyss carrying glowing red lanterns. Fragile on their own, they pour dark fire into nearby allies to keep bruised giants marching.',
   },
   warlord: {
-    epithet: 'The Crowned Breakers',
+    epithet: 'Malakor\'s Champions',
     story:
-      'Malakor’s dread lieutenants — massive sovereign knights wielding Rift-forged greatswords. Resistant to glacial chill, they rip open a fracture at half health to summon four fresh Footmen directly onto the board.',
+      'Towering horned captains wielding flaming greatswords. Tough to slow down, they tear open a fiery rift at half health to call four fresh soldiers straight onto the road.',
   },
 };
 
 export const LEVEL_DISPATCHES = {
-  1: 'Night falls over the Opening Rank. With the Court scattered, lone ivory Pawns brace their spears against the first breach.',
-  2: 'Scouts report bridless Shadow Chargers racing down the Twin Hairpins — the Royal Cavalry rides to intercept them.',
-  3: 'Blighted Clerics emerge from the mist along the Sunbeam Staircase. Only the Bishops’ piercing rays can cleave their dark chants.',
-  4: 'Vaelor’s siege rams approach the outer fortress walls. The Ivory Rooks roll their bronze culverins onto the Grand Straightaways.',
-  5: 'The obsidian host encircles the Royal Spiral Court — the Queen steps forth to reclaim all eight compass lines.',
-  6: 'Vaelor the Oathbreaker storms the Sovereign Courtyard! The Ivory King takes the field to rally every defender.',
-  7: 'Crossing into the frozen fracture beyond the sixty-four squares, your Court awakens a slumbering pre-Accord Frost Obelisk.',
-  8: 'Blizzards howl across the Frozen Switchback as Malyss’s vanguard tries to outrun your chilling glacial chokepoints.',
-  9: 'Twin frost canyons echo with obsidian hooves — Knights leap between icy ridges to break the Charger stampede.',
-  10: 'Sunlight refracts across the Prism Staircase, giving Bishops and Queens clean sightlines through Malyss’s iron columns.',
-  11: 'Shattered keeps fortify the Iron Ramparts. Steady artillery volleys must hold the perimeter trenches.',
-  12: 'Arch-Cantor Malyss unveils her full legion at the Twin Monoliths — shatter her healing host to breach the Crimson border!',
-  13: 'Ash rains from a blood-red sky as your Court enters the Ember Gauntlet, the outer throat of Malakor’s dominion.',
-  14: 'Twin obsidian rings spiral around a volcanic vault — hold the inner sanctum against relentless armored coils.',
-  15: 'Inside the Blighted Cloister, Malyss’s surviving cantors chant in unison to make their Bastions nearly immortal.',
-  16: 'Lava moats surround the inner fortress keep. Hold the outer battlements before the breach reaches the throne moat.',
-  17: 'Malakor marshals his royal guard across the Shattered Battlements in a final bid to crush your advance.',
-  18: 'The Throne of Ash stands before you. Malakor the Unbound King descends — deliver checkmate and seal the Rift forever!',
+  1: 'Night falls over the border. With the high lords gone, a thin line of ordinary Pawns holds the very first road.',
+  2: 'Dark riders tear through the autumn valley toward the villages — Captain Rowan and the White Knights leap to stop them.',
+  3: 'Hooded healers climb the misty mountain steps with red lanterns. Sister Elena and the Bishops step into the light.',
+  4: 'Giant iron golems march down the main city road. Old Master Torin rolls out the stone Rook towers to answer with thunder.',
+  5: 'Cold rain pours as enemies surround the Spiral Court — Queen Isolde steps into the center to break the ring.',
+  6: 'Vaelor, Aldric\'s former best friend, smashes the palace gate. King Aldric leaves the throne to stand beside his people.',
+  7: 'Marching north into the frozen wastes, the army faces Malyss — and discovers a glowing blue Frost Obelisk buried in the ice.',
+  8: 'Narrow snowy ledges drop into the abyss. Frost Obelisks chill Malyss\'s column so Torin\'s Rooks can hold the cliffs.',
+  9: 'A blinding whiteout hides dark riders in twin canyons. King Aldric lifts his golden light to guide Rowan\'s Knights.',
+  10: 'The blizzard parts over a ruined glass cathedral. Isolde and Elena bend the falling light to drive out the red lanterns.',
+  11: 'Frostbitten and tired in the snow trenches, Torin\'s Rook crews brace for one more night against a wall of iron.',
+  12: 'On two frozen islands above the stormy sea, Aldric and Isolde face Malyss to shatter her burning lantern and end her grief.',
+  13: 'Snow melts into grey ash before Malakor\'s volcanic fortress. With no turning back, the army steps onto the scorched bridge.',
+  14: 'Stone rings spiral above glowing lava. Aldric and Isolde plant a cool blue Frost Obelisk right in the heart of the heat.',
+  15: 'In a hall of falling ash, Malyss\'s last followers refuse to let go. Sister Elena steps forward to gently break their spell.',
+  16: 'A river of lava rings the inner keep. Torin\'s Rooks and Frost Obelisks lock together to guard every burning bridge.',
+  17: 'Under red lightning on the final ridge, every friend from the journey locks shields together. Not one steps back.',
+  18: 'At the top of the world, Malakor awaits his brother on the last cracked board. Make the final move and bring everyone home.',
 };
